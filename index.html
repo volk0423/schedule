@@ -7,127 +7,251 @@
 <title>Расписание</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { width: 100%; min-height: 100vh; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
-    background: linear-gradient(135deg, #0d0a12 0%, #1c0d0d 100%); background-attachment: fixed; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
-  .top-buttons { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 100; }
-  .top-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(21,16,28,0.8); backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(232,25,44,0.3); color: #fff; font-size: 18px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; transition: background 0.2s ease, transform 0.2s ease; }
-  .top-btn:active { background: rgba(232,25,44,0.4); transform: scale(0.95); }
-  .app { padding: 60px 12px 20px; max-width: 600px; margin: 0 auto; }
-  .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 8px 12px;
-    background: rgba(21,16,28,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 12px;
-    border: 1px solid rgba(232,25,44,0.2); }
-  .week-nav-btn { width: 36px; height: 36px; border-radius: 8px; background: rgba(232,25,44,0.15); border: 1px solid rgba(232,25,44,0.35);
-    color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; flex-shrink: 0; }
-  .week-nav-btn:active { background: #e8192c; transform: scale(0.95); }
-  .week-nav-info { flex: 1; text-align: center; font-size: 12px; line-height: 1.3; }
-  .week-nav-title { font-weight: 700; color: #fff; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
-  .week-nav-sub { color: rgba(255,255,255,0.5); font-size: 11px; margin-top: 2px; }
-  .header { margin-bottom: 16px; text-align: center; }
-  .header-day { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #fff;
-    text-shadow: 0 0 20px rgba(232,25,44,0.5); margin-bottom: 6px; }
-  .header-info { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.5);
-    text-transform: uppercase; letter-spacing: 1px; }
-  .day-switcher { display: flex; justify-content: center; gap: 4px; margin-bottom: 20px; padding: 6px; background: rgba(21,16,28,0.7);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 12px; border: 1px solid rgba(232,25,44,0.2); }
-  .day-btn { flex: 1 1 0; min-width: 0; height: 42px; border-radius: 8px; background: transparent; border: 1px solid transparent;
-    color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; display: flex;
-    align-items: center; justify-content: center; font-family: inherit; text-transform: uppercase; letter-spacing: 0.5px; padding: 0 2px; }
-  .day-btn:active { transform: scale(0.95); }
-  .day-btn.active { background: #e8192c; color: #fff; border-color: #e8192c; box-shadow: 0 0 12px rgba(232,25,44,0.6); }
-  .day-btn.weekend { color: rgba(255,255,255,0.3); }
-  .day-btn.weekend.active { background: #770303; color: #fff; border-color: #770303; box-shadow: 0 0 12px rgba(119,3,3,0.6); }
-  .panel { background: rgba(21,16,28,0.85); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(232,25,44,0.25); border-radius: 16px; padding: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); position: relative; }
-  .timer { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; padding: 10px 14px;
-    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; transition: all 0.3s ease; }
-  .timer-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.55); }
-  .timer-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 1px; color: #fff; }
-  .timer.state-break { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.4); box-shadow: 0 0 18px rgba(251,191,36,0.15); }
-  .timer.state-break .timer-value { color: #fbbf24; }
-  .timer.state-lesson { background: rgba(232,25,44,0.15); border-color: rgba(232,25,44,0.5); box-shadow: 0 0 18px rgba(232,25,44,0.25); }
-  .timer.state-lesson .timer-value { color: #ff5c6e; }
-  .timer.state-idle { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
-  .timer.state-idle .timer-value { color: rgba(255,255,255,0.6); }
-  .lessons { display: flex; flex-direction: column; gap: 10px; }
-  .lesson { display: flex; gap: 12px; align-items: flex-start; padding: 8px; border-radius: 10px;
-    transition: background 0.3s ease, opacity 0.3s ease, border-color 0.3s ease; border-left: 3px solid transparent; position: relative; }
-  .lesson-num { flex: 0 0 28px; height: 28px; border-radius: 50%; background: rgba(232,25,44,0.2); border: 1px solid #e8192c;
-    color: #e8192c; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s ease; }
-  .lesson-info { flex: 1; min-width: 0; }
-  .lesson-subjects { display: flex; flex-direction: column; gap: 6px; }
-  .lesson-subitem .lesson-subject { font-size: 15px; font-weight: 600; color: #fff; word-wrap: break-word; overflow-wrap: break-word; line-height: 1.3; transition: color 0.3s ease; }
-  .lesson-subitem .lesson-meta { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; word-wrap: break-word; overflow-wrap: break-word; line-height: 1.4; transition: color 0.3s ease; }
-  .lesson-subitem + .lesson-subitem { padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.1); }
-  .lesson.past { opacity: 0.45; border-left-color: rgba(150,150,150,0.5); background: rgba(255,255,255,0.03); }
-  .lesson.past .lesson-num { background: rgba(150,150,150,0.2); border-color: rgba(150,150,150,0.6); color: rgba(200,200,200,0.85); }
-  .lesson.past .lesson-subject { color: rgba(200,200,200,0.85); text-decoration: line-through; text-decoration-color: rgba(200,200,200,0.4); }
-  .lesson.upcoming { border-left-color: #fbbf24; background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(251,191,36,0.04));
-    box-shadow: inset 0 0 20px rgba(251,191,36,0.08); animation: pulseUpcoming 2.2s ease-in-out infinite; }
-  .lesson.upcoming .lesson-num { background: rgba(251,191,36,0.25); border-color: #fbbf24; color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.5); }
-  .lesson.upcoming .lesson-subject { color: #fbbf24; }
-  .lesson.upcoming .lesson-meta { color: rgba(251,191,36,0.7); }
-  @keyframes pulseUpcoming { 0%,100% { box-shadow: inset 0 0 20px rgba(251,191,36,0.08); } 50% { box-shadow: inset 0 0 28px rgba(251,191,36,0.22); } }
-  .lesson.now { border-left-color: #e8192c; background: linear-gradient(90deg, rgba(232,25,44,0.25), rgba(232,25,44,0.06));
-    box-shadow: inset 0 0 24px rgba(232,25,44,0.15), 0 0 16px rgba(232,25,44,0.2); }
-  .lesson.now .lesson-num { background: #e8192c; border-color: #e8192c; color: #fff; box-shadow: 0 0 14px rgba(232,25,44,0.9); animation: pulseNow 1.6s ease-in-out infinite; }
-  .lesson.now .lesson-subject { color: #fff; }
-  @keyframes pulseNow { 0%,100% { box-shadow: 0 0 10px rgba(232,25,44,0.7); } 50% { box-shadow: 0 0 20px rgba(232,25,44,1); } }
-  .lesson.event .lesson-num { background: rgba(255,180,80,0.2); border-color: var(--event, #fbbf24); color: var(--event, #fbbf24); font-size: 15px; }
-  .lesson.event .lesson-subject { color: var(--event, #fbbf24); }
-  .lesson.event.now { background: rgba(255,180,80,0.15); }
-  .lesson.event.now .lesson-num { background: var(--event, #fbbf24); color: #1c0d0d; box-shadow: 0 0 12px var(--event, #fbbf24); }
-  .empty { text-align: center; padding: 30px 10px; font-size: 14px; color: rgba(255,255,255,0.4); }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    z-index: 1000; display: none; flex-direction: column; overflow-y: auto; padding: 20px 16px 40px; }
-  .modal.open { display: flex; }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px;
-    border-bottom: 1px solid rgba(232,25,44,0.3); flex-shrink: 0; }
-  .modal-title { font-size: 18px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
-  .modal-close { width: 36px; height: 36px; border-radius: 50%; background: rgba(232,25,44,0.2); border: 1px solid rgba(232,25,44,0.4);
-    color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .setting { margin-bottom: 16px; }
-  .setting label { display: block; font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 6px; letter-spacing: 0.5px; }
-  .setting input[type="text"], .setting input[type="date"], .setting input[type="number"], .setting select {
-    width: 100%; padding: 10px 12px; background: rgba(21,16,28,0.9); border: 1px solid rgba(232,25,44,0.3); border-radius: 8px;
-    color: #fff; font-size: 14px; font-family: inherit; outline: none; }
-  .setting input:focus, .setting select:focus { border-color: #e8192c; }
-  .setting input[type="range"] { width: 100%; accent-color: #e8192c; cursor: pointer; }
-  .setting input[type="color"] { width: 100%; height: 40px; padding: 2px; background: rgba(21,16,28,0.9);
-    border: 1px solid rgba(232,25,44,0.3); border-radius: 8px; cursor: pointer; }
-  .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .switch { position: relative; width: 44px; height: 24px; background: rgba(255,255,255,0.15); border-radius: 12px; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
-  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
-  .switch.on { background: #e8192c; }
-  .switch.on::after { transform: translateX(20px); }
-  .btn { width: 100%; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
-    border: 1px solid; transition: all 0.2s ease; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary { background: #e8192c; border-color: #e8192c; color: #fff; }
-  .btn-primary:active { background: #c41224; }
-  .btn-secondary { background: transparent; border-color: rgba(232,25,44,0.4); color: #fff; }
-  .btn-secondary:active { background: rgba(232,25,44,0.2); }
-  .btn-danger { background: transparent; border-color: rgba(232,25,44,0.4); color: #ff4d63; }
-  .editor-area { width: 100%; min-height: 200px; padding: 12px; background: rgba(21,16,28,0.9); border: 1px solid rgba(232,25,44,0.3);
-    border-radius: 8px; color: #fff; font-family: "Consolas", "Courier New", monospace; font-size: 12px; line-height: 1.5; outline: none;
-    resize: vertical; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
-  .editor-area:focus { border-color: #e8192c; }
-  .editor-label { font-size: 12px; color: rgba(255,255,255,0.7); margin: 16px 0 6px; letter-spacing: 0.5px; text-transform: uppercase; }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(232,25,44,0.4); border-radius: 3px; }
+  :root {
+    --accent: #ff365b;
+    --dark-red: #8e1735;
+    --event: #f5bd58;
+    --bg: #090b12;
+    --surface: rgba(22, 25, 38, .82);
+    --muted: #9299ad;
+    --line: rgba(255,255,255,.09);
+    color-scheme: dark;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    width:100%; min-height:100vh; color:#f7f8fc;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(255,54,91,.19), transparent 34rem),
+      radial-gradient(ellipse at 100% 42%, rgba(105,79,180,.14), transparent 32rem),
+      linear-gradient(155deg,#090b12 0%,#101321 55%,#0b0d16 100%);
+    background-attachment:fixed; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+  }
+  button, select, input { font:inherit; }
+  button { -webkit-appearance:none; appearance:none; }
+  .top-buttons { position:fixed; top:14px; right:14px; display:flex; gap:8px; z-index:100; }
+  .top-btn {
+    width:44px; height:44px; border-radius:15px; color:#fff; font-size:19px; cursor:pointer;
+    display:grid; place-items:center; background:rgba(25,28,43,.78);
+    border:1px solid rgba(255,255,255,.11); backdrop-filter:blur(18px);
+    box-shadow:0 8px 28px rgba(0,0,0,.24); transition:.2s ease;
+  }
+  .top-btn:hover { border-color:rgba(255,255,255,.25); background:rgba(40,43,61,.9); }
+  .top-btn:active { transform:scale(.94); }
+  .app { width:min(100%,680px); padding:76px 16px 40px; margin:0 auto; animation:appEnter .45s ease both; }
+  @keyframes appEnter { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+
+  .group-board, .week-nav, .day-switcher {
+    background:var(--surface); border:1px solid var(--line); border-radius:18px;
+    backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+    box-shadow:0 12px 35px rgba(0,0,0,.16);
+  }
+  .group-board { display:flex; align-items:center; gap:12px; padding:12px 15px; margin-bottom:12px; }
+  .group-board-label { flex-shrink:0; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+  .group-board-select {
+    flex:1; min-width:0; padding:9px 34px 9px 12px; border:1px solid rgba(255,255,255,.1);
+    border-radius:11px; outline:none; color:#fff; background-color:rgba(8,10,17,.55);
+    font-size:14px; font-weight:700; cursor:pointer; appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%23ff6680' d='M2 4l4 4 4-4z'/></svg>");
+    background-repeat:no-repeat; background-position:right 13px center;
+  }
+  .group-board-select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,54,91,.13); }
+  .group-board-select option, .setting select option { background:#171a29; color:#fff; }
+
+  .week-nav { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 12px; margin-bottom:27px; }
+  .week-nav-btn {
+    width:39px; height:39px; flex-shrink:0; border-radius:12px; color:#fff; font-size:19px;
+    border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.055);
+    display:grid; place-items:center; cursor:pointer; transition:.2s ease;
+  }
+  .week-nav-btn:hover { background:rgba(255,54,91,.16); border-color:rgba(255,54,91,.4); }
+  .week-nav-btn:active { transform:scale(.94); }
+  .week-nav-info { flex:1; text-align:center; line-height:1.35; }
+  .week-nav-title { font-size:12px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; }
+  .week-nav-sub { margin-top:4px; color:var(--muted); font-size:11px; }
+
+  .header { margin-bottom:20px; text-align:center; }
+  .header-day {
+    font-size:clamp(25px,6vw,34px); line-height:1.1; font-weight:850;
+    text-transform:uppercase; letter-spacing:1.8px; color:#fff; margin-bottom:9px;
+    text-shadow:0 5px 30px rgba(255,54,91,.22);
+  }
+  .header-info { display:flex; justify-content:center; align-items:center; gap:10px; color:var(--muted); font-size:11px; font-weight:650; letter-spacing:1px; text-transform:uppercase; }
+  .header-info span + span::before { content:"•"; margin-right:10px; color:var(--accent); }
+
+  .day-switcher { display:flex; gap:5px; padding:6px; margin-bottom:16px; }
+  .day-btn {
+    flex:1 1 0; min-width:0; height:43px; padding:0 2px; border:1px solid transparent;
+    border-radius:12px; color:#8f95a8; background:transparent; font-size:12px; font-weight:800;
+    letter-spacing:.2px; text-transform:uppercase; cursor:pointer; transition:background .2s,color .2s,transform .2s;
+  }
+  .day-btn:hover { color:#fff; background:rgba(255,255,255,.06); }
+  .day-btn:active { transform:scale(.95); }
+  .day-btn.active {
+    color:#fff; border-color:transparent;
+    background:linear-gradient(135deg,var(--accent),#d9234c);
+    box-shadow:0 7px 18px rgba(255,54,91,.25);
+  }
+  .day-btn.weekend { color:#656b7d; }
+  .day-btn.weekend.active { color:#fff; background:linear-gradient(135deg,var(--dark-red),#5c1831); }
+
+  .panel {
+    position:relative; padding:18px; border:1px solid rgba(255,255,255,.1);
+    border-radius:22px; background:rgba(20,23,36,.88);
+    backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+    box-shadow:0 22px 65px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .timer {
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin-bottom:16px; padding:13px 15px; border-radius:15px;
+    background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.075); transition:.25s ease;
+  }
+  .timer-label { color:#a0a6b8; font-size:10px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; }
+  .timer-value { color:#fff; font-size:21px; font-weight:850; font-variant-numeric:tabular-nums; letter-spacing:1px; }
+  .timer.state-break { background:rgba(245,189,88,.09); border-color:rgba(245,189,88,.24); }
+  .timer.state-break .timer-value { color:#f5bd58; }
+  .timer.state-lesson { background:rgba(255,54,91,.1); border-color:rgba(255,54,91,.25); }
+  .timer.state-lesson .timer-value { color:#ff7189; }
+  .timer.state-idle { background:rgba(255,255,255,.035); border-color:rgba(255,255,255,.07); }
+  .timer.state-idle .timer-value { color:#a0a6b8; }
+
+  .lessons { display:flex; flex-direction:column; gap:9px; }
+  .lesson {
+    display:flex; align-items:flex-start; gap:13px; padding:13px 12px;
+    border:1px solid transparent; border-radius:15px; position:relative;
+    background:rgba(255,255,255,.025); transition:background .25s,opacity .25s,border-color .25s;
+  }
+  .lesson-num {
+    flex:0 0 32px; height:32px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+    color:#ff7189; background:rgba(255,54,91,.11); border:1px solid rgba(255,54,91,.25);
+    font-size:13px; font-weight:850; transition:.25s ease;
+  }
+  .lesson-info { flex:1; min-width:0; padding-top:1px; }
+  .lesson-subjects { display:flex; flex-direction:column; gap:8px; }
+  .lesson-subitem .lesson-subject { color:#f4f5fa; font-size:15px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; transition:color .25s; }
+  .lesson-subitem .lesson-meta { margin-top:5px; color:#8990a4; font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
+  .lesson-subitem + .lesson-subitem { padding-top:9px; border-top:1px solid rgba(255,255,255,.075); }
+  .lesson.past { opacity:.42; background:rgba(255,255,255,.018); border-color:rgba(255,255,255,.035); }
+  .lesson.past .lesson-num { color:#9da2b1; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.08); }
+  .lesson.past .lesson-subject { color:#a3a8b5; text-decoration:line-through; text-decoration-color:rgba(200,200,200,.3); }
+  .lesson.upcoming {
+    background:linear-gradient(100deg,rgba(245,189,88,.12),rgba(245,189,88,.025));
+    border-color:rgba(245,189,88,.2); box-shadow:inset 3px 0 #f5bd58;
+  }
+  .lesson.upcoming .lesson-num { color:#f5bd58; background:rgba(245,189,88,.13); border-color:rgba(245,189,88,.35); }
+  .lesson.upcoming .lesson-subject { color:#ffda91; }
+  .lesson.upcoming .lesson-meta { color:rgba(245,189,88,.68); }
+  .lesson.now {
+    background:linear-gradient(100deg,rgba(255,54,91,.16),rgba(255,54,91,.035));
+    border-color:rgba(255,54,91,.28); box-shadow:inset 3px 0 var(--accent),0 8px 24px rgba(255,54,91,.07);
+  }
+  .lesson.now .lesson-num { color:#fff; background:var(--accent); border-color:var(--accent); box-shadow:0 5px 14px rgba(255,54,91,.25); }
+  .lesson.now .lesson-subject { color:#fff; }
+  .lesson.event .lesson-num { color:var(--event,#f5bd58); background:rgba(245,189,88,.1); border-color:rgba(245,189,88,.3); font-size:15px; }
+  .lesson.event .lesson-subject { color:var(--event,#f5bd58); }
+  .lesson.event.now { background:rgba(245,189,88,.09); border-color:rgba(245,189,88,.22); }
+  .lesson.event.now .lesson-num { color:#171923; background:var(--event,#f5bd58); }
+  .empty { padding:38px 12px; color:#858b9e; font-size:14px; text-align:center; }
+
+
+  /* Современная панель настроек */
+  .modal {
+    position:fixed; inset:0; z-index:1000; display:none; align-items:flex-start; justify-content:center;
+    overflow-y:auto; padding:24px 16px 36px;
+    background:rgba(5,7,13,.78); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+  }
+  .modal.open { display:flex; animation:modalFade .22s ease both; }
+  @keyframes modalFade { from { opacity:0; } to { opacity:1; } }
+  .settings-shell {
+    width:min(100%,620px); margin:auto; padding:26px;
+    border:1px solid rgba(255,255,255,.11); border-radius:27px;
+    background:linear-gradient(145deg,rgba(25,29,44,.98),rgba(14,17,28,.98));
+    box-shadow:0 30px 100px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.05);
+  }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:25px; padding-bottom:21px; border-bottom:1px solid var(--line); }
+  .settings-eyebrow { margin-bottom:7px; color:var(--accent); font-size:9px; font-weight:900; letter-spacing:2.4px; }
+  .modal-title { font-size:clamp(25px,5vw,31px); font-weight:850; letter-spacing:-.8px; text-transform:none; }
+  .settings-subtitle { margin-top:5px; color:#858da2; font-size:12px; }
+  .modal-close { width:42px; height:42px; flex-shrink:0; border-radius:14px; color:#cbd0dc; background:rgba(255,255,255,.055); border:1px solid var(--line); font-size:17px; cursor:pointer; transition:.2s; }
+  .modal-close:hover { color:#fff; background:rgba(255,255,255,.12); transform:rotate(5deg); }
+  .settings-section { margin:0 0 23px; }
+  .settings-section-head { display:flex; align-items:center; gap:12px; margin:0 0 12px 2px; }
+  .settings-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:12px; color:#ff8095; background:rgba(255,54,91,.12); border:1px solid rgba(255,54,91,.18); font-size:17px; }
+  .settings-section-head h3 { color:#f3f4f8; font-size:14px; font-weight:800; letter-spacing:.1px; }
+  .settings-section-head p { margin-top:3px; color:#7f879b; font-size:11px; }
+  .settings-card { padding:2px 16px; border:1px solid rgba(255,255,255,.075); border-radius:19px; background:rgba(255,255,255,.035); }
+  .setting { margin:0; }
+  .setting-copy { min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .setting-copy strong { color:#e9ebf2; font-size:12px; font-weight:750; line-height:1.35; }
+  .setting-copy small { color:#7f879b; font-size:10px; line-height:1.4; }
+  .setting-toggle,.setting-color,.setting-select { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:67px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.065); }
+  .settings-card > .setting:last-child { border-bottom:0; }
+  .setting-select { align-items:flex-start; flex-direction:column; }
+  .setting-select select { width:100%; }
+  .setting input[type="text"],.setting input[type="date"],.setting input[type="number"],.setting select {
+    width:100%; min-height:43px; padding:10px 12px; color:#f4f5f9; background:#101421;
+    border:1px solid rgba(255,255,255,.1); border-radius:12px; outline:none; font-size:12px; font-family:inherit;
+  }
+  .setting input:focus,.setting select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,54,91,.11); }
+  .setting input[type="range"] { display:block; width:100%; margin:14px 0 8px; accent-color:var(--accent); cursor:pointer; }
+  .setting-color input[type="color"] { width:42px; height:36px; padding:3px; flex-shrink:0; background:#101421; border:1px solid rgba(255,255,255,.12); border-radius:11px; cursor:pointer; }
+  .setting-range { padding:15px 0 12px; border-bottom:1px solid rgba(255,255,255,.065); }
+  .range-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .range-heading output { padding:5px 9px; border-radius:9px; color:#ff9aac; background:rgba(255,54,91,.1); font-size:10px; font-weight:800; white-space:nowrap; }
+  .switch { position:relative; width:46px; height:27px; flex-shrink:0; border-radius:30px; background:#34394a; border:1px solid rgba(255,255,255,.07); cursor:pointer; transition:background .22s,box-shadow .22s; }
+  .switch::after { content:''; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%; background:#f7f8fb; box-shadow:0 2px 6px rgba(0,0,0,.28); transition:transform .22s cubic-bezier(.2,.8,.2,1); }
+  .switch.on { background:var(--accent); box-shadow:0 0 0 3px rgba(255,54,91,.1); }
+  .switch.on::after { transform:translateX(19px); }
+  .settings-actions { padding-top:2px; }
+  .btn { width:100%; margin-top:9px; padding:14px; border:1px solid transparent; border-radius:14px; font-size:11px; font-weight:850; letter-spacing:.65px; cursor:pointer; transition:transform .2s,filter .2s,background .2s; }
+  .btn:hover { filter:brightness(1.08); }
+  .btn:active { transform:scale(.985); }
+  .btn-primary { color:#fff; background:linear-gradient(120deg,var(--accent),#bd2450); box-shadow:0 9px 25px rgba(255,54,91,.22); }
+  .btn-secondary { color:#aeb5c6; background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.09); }
+  .settings-footnote { margin-top:13px; color:#646d82; font-size:10px; text-align:center; }
+  @media (max-width:560px) {
+    .modal { align-items:flex-end; padding:12px 8px 0; }
+    .settings-shell { width:100%; max-height:94dvh; overflow-y:auto; margin:0 auto; padding:22px 17px calc(22px + env(safe-area-inset-bottom)); border-radius:25px 25px 0 0; border-bottom:0; animation:sheetUp .28s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes sheetUp { from { transform:translateY(35px); opacity:.5; } to { transform:translateY(0); opacity:1; } }
+    .modal-header { position:sticky; top:-22px; z-index:2; margin:-22px -17px 22px; padding:22px 17px 16px; background:rgba(20,23,36,.97); backdrop-filter:blur(16px); }
+    .settings-card { padding:2px 13px; }
+  }
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.18); border-radius:8px; }
+  button:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  @media (min-width:560px) {
+    .app { padding-top:82px; }
+    .panel { padding:22px; }
+    .lesson { padding:15px; }
+  }
+  @media (max-width:380px) {
+    .app { padding-left:11px; padding-right:11px; }
+    .day-switcher { gap:2px; }
+    .day-btn { font-size:11px; }
+    .panel { padding:12px; }
+    .header-day { font-size:24px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
 </style>
 </head>
 <body>
 
   <div class="top-buttons">
-    <button class="top-btn" id="btnEditor" title="Редактор данных">✏</button>
-    <button class="top-btn" id="btnSettings" title="Настройки">⚙</button>
+    <button class="top-btn" id="btnSettings" title="Настройки" aria-label="Открыть настройки">⚙</button>
   </div>
 
   <div class="app">
+
+    <!-- БОРД ВЫБОРА ГРУППЫ -->
+    <div class="group-board" id="groupBoard">
+      <span class="group-board-label">Группа</span>
+      <select class="group-board-select" id="groupSelect"></select>
+    </div>
+
+    <!-- Навигация по неделям -->
     <div class="week-nav">
       <button class="week-nav-btn" id="prevWeek">←</button>
       <div class="week-nav-info">
@@ -160,72 +284,72 @@
 
   <!-- Настройки -->
   <div class="modal" id="modalSettings">
-    <div class="modal-header">
-      <div class="modal-title">Настройки</div>
-      <button class="modal-close" id="closeSettings">✕</button>
+    <div class="settings-shell">
+      <div class="modal-header">
+        <div>
+          <div class="settings-eyebrow">ПЕРСОНАЛИЗАЦИЯ</div>
+          <div class="modal-title">Настройки</div>
+          <div class="settings-subtitle">Настрой расписание под себя</div>
+        </div>
+        <button class="modal-close" id="closeSettings" aria-label="Закрыть">✕</button>
+      </div>
+
+      <section class="settings-section">
+        <div class="settings-section-head"><span class="settings-icon">◷</span><div><h3>Отображение</h3><p>Что показывать в расписании</p></div></div>
+        <div class="settings-card">
+          <div class="setting setting-select">
+            <div class="setting-copy"><strong>Формат даты</strong><small>Как отображать дату выбранного дня</small></div>
+            <select id="s_dateFormat">
+              <option value="dd.mm">12.10</option>
+              <option value="dd.mm.yyyy">12.10.2026</option>
+              <option value="weekday">Понедельник</option>
+              <option value="weekday, dd.mm">Понедельник, 12.10</option>
+            </select>
+          </div>
+          <div class="setting setting-toggle"><div class="setting-copy"><strong>Показывать дату</strong><small>Дата под названием дня</small></div><div class="switch" id="s_showDate" role="switch" aria-label="Показывать дату"></div></div>
+          <div class="setting setting-toggle"><div class="setting-copy"><strong>Показывать таймер</strong><small>Время до конца пары или перемены</small></div><div class="switch" id="s_showTimer" role="switch" aria-label="Показывать таймер"></div></div>
+          <div class="setting setting-toggle"><div class="setting-copy"><strong>Показывать события</strong><small>Дополнительные события в расписании</small></div><div class="switch" id="s_showEvents" role="switch" aria-label="Показывать события"></div></div>
+          <div class="setting setting-toggle"><div class="setting-copy"><strong>Подсветка уроков</strong><small>Выделять текущую и следующую пару</small></div><div class="switch" id="s_highlight" role="switch" aria-label="Подсветка уроков"></div></div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <div class="settings-section-head"><span class="settings-icon">▦</span><div><h3>Расписание</h3><p>Управление неделями</p></div></div>
+        <div class="settings-card">
+          <div class="setting setting-toggle"><div class="setting-copy"><strong>Автопереход на следующую неделю</strong><small>Переключать расписание автоматически</small></div><div class="switch" id="s_autoNextWeek" role="switch" aria-label="Автопереход на следующую неделю"></div></div>
+          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Номер недели вручную</strong><small>Укажи 0, чтобы использовать автоопределение</small></div><output id="v_manualWeek">0</output></div><input type="number" id="s_manualWeek" min="0" max="20" step="1" inputmode="numeric"></div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <div class="settings-section-head"><span class="settings-icon">✳</span><div><h3>Внешний вид</h3><p>Цвета и размеры интерфейса</p></div></div>
+        <div class="settings-card">
+          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Размер шрифта</strong><small>Размер текста в расписании</small></div><output><span id="v_fontSize">12</span> px</output></div><input type="range" id="s_fontSize" min="10" max="20" step="1"></div>
+          <div class="setting setting-color"><div class="setting-copy"><strong>Основной акцент</strong><small>Цвет активных элементов</small></div><input type="color" id="s_accentColor"></div>
+          <div class="setting setting-color"><div class="setting-copy"><strong>Акцент выходных</strong><small>Дополнительный цвет</small></div><input type="color" id="s_darkRedColor"></div>
+          <div class="setting setting-color"><div class="setting-copy"><strong>Цвет событий</strong><small>Выделение специальных событий</small></div><input type="color" id="s_eventColor"></div>
+          <div class="setting setting-color"><div class="setting-copy"><strong>Цвет панели</strong><small>Фон карточки расписания</small></div><input type="color" id="s_panelBgColor"></div>
+          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Прозрачность панели</strong><small>Насколько плотным будет фон</small></div><output><span id="v_panelBgOpacity">85</span>%</output></div><input type="range" id="s_panelBgOpacity" min="0" max="100" step="1"></div>
+          <div class="setting setting-toggle"><div class="setting-copy"><strong>Рамка панели</strong><small>Тонкая граница вокруг расписания</small></div><div class="switch" id="s_panelBorder" role="switch" aria-label="Рамка панели"></div></div>
+          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Скругление углов</strong><small>Радиус карточек</small></div><output><span id="v_panelRadius">16</span> px</output></div><input type="range" id="s_panelRadius" min="0" max="32" step="1"></div>
+          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Внутренние отступы</strong><small>Свободное пространство в панели</small></div><output><span id="v_panelPadding">16</span> px</output></div><input type="range" id="s_panelPadding" min="0" max="40" step="2"></div>
+        </div>
+      </section>
+
+      <div class="settings-actions">
+        <button class="btn btn-primary" id="saveSettings">Сохранить изменения</button>
+        <button class="btn btn-secondary" id="resetSettings">Вернуть настройки по умолчанию</button>
+        <div class="settings-footnote">Изменения сохраняются на этом устройстве</div>
+      </div>
     </div>
-
-    <div class="setting">
-      <label>Группа</label>
-      <select id="s_group"></select>
-    </div>
-
-    <div class="setting">
-      <label>Формат даты</label>
-      <select id="s_dateFormat">
-        <option value="dd.mm">12.10</option>
-        <option value="dd.mm.yyyy">12.10.2026</option>
-        <option value="weekday">Понедельник</option>
-        <option value="weekday, dd.mm">Понедельник, 12.10</option>
-      </select>
-    </div>
-
-    <div class="setting"><div class="setting-row"><label style="margin:0;">Показывать дату</label><div class="switch" id="s_showDate"></div></div></div>
-    <div class="setting"><div class="setting-row"><label style="margin:0;">Авто-переход на след. неделю</label><div class="switch" id="s_autoNextWeek"></div></div></div>
-    <div class="setting"><div class="setting-row"><label style="margin:0;">Показывать события (★)</label><div class="switch" id="s_showEvents"></div></div></div>
-    <div class="setting"><div class="setting-row"><label style="margin:0;">Подсветка уроков</label><div class="switch" id="s_highlight"></div></div></div>
-    <div class="setting"><div class="setting-row"><label style="margin:0;">Показывать таймер</label><div class="switch" id="s_showTimer"></div></div></div>
-
-    <div class="setting"><label>Размер шрифта: <span id="v_fontSize">12</span> px</label><input type="range" id="s_fontSize" min="10" max="20" step="1"></div>
-    <div class="setting"><label>Акцент (красный)</label><input type="color" id="s_accentColor"></div>
-    <div class="setting"><label>Тёмно-красный</label><input type="color" id="s_darkRedColor"></div>
-    <div class="setting"><label>Цвет событий</label><input type="color" id="s_eventColor"></div>
-    <div class="setting"><label>Цвет фона панели</label><input type="color" id="s_panelBgColor"></div>
-    <div class="setting"><label>Прозрачность фона: <span id="v_panelBgOpacity">85</span>%</label><input type="range" id="s_panelBgOpacity" min="0" max="100" step="1"></div>
-    <div class="setting"><div class="setting-row"><label style="margin:0;">Рамка панели</label><div class="switch" id="s_panelBorder"></div></div></div>
-    <div class="setting"><label>Скругление: <span id="v_panelRadius">16</span> px</label><input type="range" id="s_panelRadius" min="0" max="32" step="1"></div>
-    <div class="setting"><label>Отступ: <span id="v_panelPadding">16</span> px</label><input type="range" id="s_panelPadding" min="0" max="40" step="2"></div>
-    <div class="setting"><label>Ручной номер недели (0 = авто)</label><input type="number" id="s_manualWeek" min="0" max="20" step="1"></div>
-
-    <button class="btn btn-primary" id="saveSettings">Сохранить</button>
-    <button class="btn btn-secondary" id="resetSettings">Сбросить к дефолту</button>
-  </div>
-
-  <!-- Редактор -->
-  <div class="modal" id="modalEditor">
-    <div class="modal-header">
-      <div class="modal-title">Редактор данных</div>
-      <button class="modal-close" id="closeEditor">✕</button>
-    </div>
-    <div class="editor-label">Расписание (JSON)</div>
-    <textarea class="editor-area" id="ed_raspisanie" rows="12"></textarea>
-    <div class="editor-label">Звонки (JSON)</div>
-    <textarea class="editor-area" id="ed_zvony" rows="12"></textarea>
-    <div class="editor-label">Семестры (JSON)</div>
-    <textarea class="editor-area" id="ed_semesters" rows="6"></textarea>
-    <button class="btn btn-primary" id="saveEditor">Сохранить (localStorage)</button>
-    <button class="btn btn-secondary" id="exportBackup">Экспорт backup</button>
-    <button class="btn btn-secondary" id="importBackup">Импорт backup</button>
-    <input type="file" id="importFile" accept=".json" style="display:none;">
-    <button class="btn btn-danger" id="resetEditor">Сбросить к данным с GitHub</button>
   </div>
 
 <script>
 /* ============================================================
    КОНФИГ
    ============================================================ */
-const GH_USER = 'USER';      // ← заменить
-const GH_REPO = 'REPO';      // ← заменить
+const GH_USER = 'volk0423';
+const GH_REPO = 'schedule';
 const GH_BRANCH = 'main';
 const DATA_BASE = `https://cdn.jsdelivr.net/gh/${GH_USER}/${GH_REPO}@${GH_BRANCH}/data/`;
 
@@ -235,7 +359,7 @@ const DATA_BASE = `https://cdn.jsdelivr.net/gh/${GH_USER}/${GH_REPO}@${GH_BRANCH
 const DEFAULT_SETTINGS = {
   group: null,
   showDate: true,
-  autoNextWeek: true,
+  autoNextWeek: false,
   showEvents: true,
   highlight: true,
   showTimer: true,
@@ -289,7 +413,6 @@ async function load() {
   const saved = JSON.parse(localStorage.getItem('sw_settings') || 'null') || {};
   state.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
 
-  // Валидация группы
   const groups = Object.keys(state.raspisanie || {});
   if (!state.settings.group || !state.raspisanie[state.settings.group]) {
     state.settings.group = groups[0] || null;
@@ -489,17 +612,21 @@ function applyStyles() {
   root.style.setProperty('--accent', s.accentColor);
   root.style.setProperty('--dark-red', s.darkRedColor);
   root.style.setProperty('--event', s.eventColor);
+
   document.body.style.fontSize = s.fontSize + 'px';
 
   const panel = document.querySelector('.panel');
   const bgRgb = hexToRgb(s.panelBgColor);
-  panel.style.background = 'rgba(' + bgRgb + ',' + (s.panelBgOpacity / 100) + ')';
+  panel.style.backgroundColor = 'rgba(' + bgRgb + ',' + (s.panelBgOpacity / 100) + ')';
   panel.style.borderRadius = s.panelRadius + 'px';
   panel.style.padding = s.panelPadding + 'px';
-  panel.style.borderColor = s.panelBorder ? 'rgba(232,25,44,0.25)' : 'transparent';
+  panel.style.borderWidth = '1px';
+  panel.style.borderStyle = s.panelBorder ? 'solid' : 'none';
+  panel.style.borderColor = s.panelBorder ? 'rgba(255,255,255,.16)' : 'transparent';
 
-  renderDaySwitcher();
   document.getElementById('headerDate').style.display = s.showDate ? '' : 'none';
+  document.getElementById('timer').style.display = s.showTimer ? '' : 'none';
+  renderDaySwitcher();
 }
 
 /* ============================================================
@@ -524,11 +651,32 @@ function renderDaySwitcher() {
 }
 
 /* ============================================================
+   БОРД ГРУПП
+   ============================================================ */
+function renderGroupSelect() {
+  const sel = document.getElementById('groupSelect');
+  sel.innerHTML = '';
+  const groups = getGroups();
+  if (!groups.length) {
+    const o = document.createElement('option');
+    o.textContent = 'Нет групп';
+    sel.appendChild(o);
+    return;
+  }
+  groups.forEach(g => {
+    const o = document.createElement('option');
+    o.value = g; o.textContent = g;
+    if (g === state.settings.group) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+/* ============================================================
    НАВИГАЦИЯ ПО НЕДЕЛЯМ
    ============================================================ */
 function renderWeekNav() {
   const offset = state.weekOffset || 0;
-  const wi = getWeekInfoForOffset(offset);
+  const wi = getWeekInfo();
   let title = '';
   if (offset === 0) title = 'Эта неделя';
   else if (offset === 1) title = 'Следующая неделя';
@@ -666,6 +814,12 @@ function renderSchedule() {
   });
 
   if (!nums.length && events.length) events.forEach(ev => lessonsEl.appendChild(makeEventRow(ev, isToday)));
+  lessonsEl.querySelectorAll('.lesson-subject').forEach(el => {
+    el.style.fontSize = Math.round(state.settings.fontSize * 1.15) + 'px';
+  });
+  lessonsEl.querySelectorAll('.lesson-meta').forEach(el => {
+    el.style.fontSize = Math.max(10, Math.round(state.settings.fontSize * .85)) + 'px';
+  });
 }
 
 function makeEventRow(ev, isToday) {
@@ -694,20 +848,8 @@ function makeEventRow(ev, isToday) {
 /* ============================================================
    НАСТРОЙКИ
    ============================================================ */
-function fillGroups() {
-  const sel = document.getElementById('s_group');
-  sel.innerHTML = '';
-  getGroups().forEach(g => {
-    const o = document.createElement('option');
-    o.value = g; o.textContent = g;
-    if (g === state.settings.group) o.selected = true;
-    sel.appendChild(o);
-  });
-}
-
 function openSettings() {
   const s = state.settings;
-  fillGroups();
   document.getElementById('s_dateFormat').value = s.dateFormat;
   document.getElementById('s_fontSize').value = s.fontSize;
   document.getElementById('v_fontSize').textContent = s.fontSize;
@@ -722,6 +864,7 @@ function openSettings() {
   document.getElementById('s_panelPadding').value = s.panelPadding;
   document.getElementById('v_panelPadding').textContent = s.panelPadding;
   document.getElementById('s_manualWeek').value = s.manualWeek || 0;
+  document.getElementById('v_manualWeek').textContent = s.manualWeek || 0;
   document.getElementById('s_showDate').classList.toggle('on', s.showDate);
   document.getElementById('s_autoNextWeek').classList.toggle('on', s.autoNextWeek);
   document.getElementById('s_showEvents').classList.toggle('on', s.showEvents);
@@ -731,19 +874,26 @@ function openSettings() {
   document.getElementById('modalSettings').classList.add('open');
 }
 
+function persistSettings() {
+  const value = JSON.stringify(state.settings);
+  localStorage.setItem('sw_settings', value);
+  if (state.isTelegram && window.Telegram?.WebApp?.CloudStorage) {
+    Telegram.WebApp.CloudStorage.setItem('sw_settings', value, () => {});
+  }
+}
+
 function saveSettings() {
   const s = state.settings;
-  s.group = document.getElementById('s_group').value;
   s.dateFormat = document.getElementById('s_dateFormat').value;
-  s.fontSize = parseInt(document.getElementById('s_fontSize').value);
+  s.fontSize = parseInt(document.getElementById('s_fontSize').value, 10);
   s.accentColor = document.getElementById('s_accentColor').value;
   s.darkRedColor = document.getElementById('s_darkRedColor').value;
   s.eventColor = document.getElementById('s_eventColor').value;
   s.panelBgColor = document.getElementById('s_panelBgColor').value;
-  s.panelBgOpacity = parseInt(document.getElementById('s_panelBgOpacity').value);
-  s.panelRadius = parseInt(document.getElementById('s_panelRadius').value);
-  s.panelPadding = parseInt(document.getElementById('s_panelPadding').value);
-  s.manualWeek = parseInt(document.getElementById('s_manualWeek').value) || 0;
+  s.panelBgOpacity = parseInt(document.getElementById('s_panelBgOpacity').value, 10);
+  s.panelRadius = parseInt(document.getElementById('s_panelRadius').value, 10);
+  s.panelPadding = parseInt(document.getElementById('s_panelPadding').value, 10);
+  s.manualWeek = Math.max(0, Math.min(20, parseInt(document.getElementById('s_manualWeek').value, 10) || 0));
   s.showDate = document.getElementById('s_showDate').classList.contains('on');
   s.autoNextWeek = document.getElementById('s_autoNextWeek').classList.contains('on');
   s.showEvents = document.getElementById('s_showEvents').classList.contains('on');
@@ -751,10 +901,10 @@ function saveSettings() {
   s.showTimer = document.getElementById('s_showTimer').classList.contains('on');
   s.panelBorder = document.getElementById('s_panelBorder').classList.contains('on');
 
-  localStorage.setItem('sw_settings', JSON.stringify(s));
-  if (state.isTelegram && window.Telegram?.WebApp?.CloudStorage) {
-    Telegram.WebApp.CloudStorage.setItem('sw_settings', JSON.stringify(s));
-  }
+  if (s.manualWeek > 0) state.weekOffset = 0;
+  else state.weekOffset = shouldAutoNextWeek() ? 1 : 0;
+
+  persistSettings();
   applyStyles();
   renderWeekNav();
   renderSchedule();
@@ -762,77 +912,9 @@ function saveSettings() {
 }
 
 /* ============================================================
-   РЕДАКТОР (только localStorage + backup)
-   ============================================================ */
-function openEditor() {
-  document.getElementById('ed_raspisanie').value = JSON.stringify(state.raspisanie, null, 2);
-  document.getElementById('ed_zvony').value = JSON.stringify(state.zvony, null, 2);
-  document.getElementById('ed_semesters').value = JSON.stringify(state.semesters, null, 2);
-  document.getElementById('modalEditor').classList.add('open');
-}
-
-function saveEditor() {
-  try {
-    state.raspisanie = JSON.parse(document.getElementById('ed_raspisanie').value);
-    state.zvony = JSON.parse(document.getElementById('ed_zvony').value);
-    state.semesters = JSON.parse(document.getElementById('ed_semesters').value);
-    localStorage.setItem('sw_raspisanie', JSON.stringify(state.raspisanie));
-    localStorage.setItem('sw_zvony', JSON.stringify(state.zvony));
-    localStorage.setItem('sw_semesters', JSON.stringify(state.semesters));
-    renderWeekNav();
-    renderSchedule();
-    document.getElementById('modalEditor').classList.remove('open');
-    alert('Сохранено локально. Для публикации — коммит в GitHub.');
-  } catch (e) {
-    alert('Ошибка JSON: ' + e.message);
-  }
-}
-
-function exportBackup() {
-  const backup = { version: 1, exportedAt: new Date().toISOString(),
-    raspisanie: state.raspisanie, zvony: state.zvony, semesters: state.semesters, settings: state.settings };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'schedule-backup-' + new Date().toISOString().slice(0,10) + '.json';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function importBackup(file) {
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (data.raspisanie) state.raspisanie = data.raspisanie;
-      if (data.zvony) state.zvony = data.zvony;
-      if (data.semesters) state.semesters = data.semesters;
-      if (data.settings) state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
-      localStorage.setItem('sw_settings', JSON.stringify(state.settings));
-      applyStyles(); renderWeekNav(); renderSchedule();
-      document.getElementById('modalEditor').classList.remove('open');
-      alert('Импортировано');
-    } catch (err) { alert('Ошибка импорта: ' + err.message); }
-  };
-  reader.readAsText(file);
-}
-
-async function resetToGitHub() {
-  if (!confirm('Перезагрузить данные с GitHub? Локальные правки будут потеряны.')) return;
-  localStorage.removeItem('sw_raspisanie');
-  localStorage.removeItem('sw_zvony');
-  localStorage.removeItem('sw_semesters');
-  await load();
-  applyStyles(); renderWeekNav(); renderSchedule();
-  document.getElementById('modalEditor').classList.remove('open');
-}
-
-/* ============================================================
    INIT
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async function() {
-  // Telegram init
   if (window.Telegram && Telegram.WebApp) {
     Telegram.WebApp.ready();
     Telegram.WebApp.expand();
@@ -842,13 +924,13 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   await load();
 
-  // Синхронизация настроек из Telegram CloudStorage (если есть)
   if (state.isTelegram && Telegram.WebApp.CloudStorage) {
     Telegram.WebApp.CloudStorage.getItem('sw_settings', (err, val) => {
       if (val) {
         try {
           const cloud = JSON.parse(val);
           state.settings = Object.assign({}, state.settings, cloud);
+          renderGroupSelect();
           applyStyles(); renderSchedule();
         } catch(_) {}
       }
@@ -861,27 +943,32 @@ document.addEventListener('DOMContentLoaded', async function() {
   const todayName = getTodayDayName();
   state.selectedDay = (todayName === 'Суббота' || todayName === 'Воскресенье') ? 'Понедельник' : todayName;
 
+  renderGroupSelect();
   applyStyles();
   renderWeekNav();
   renderSchedule();
 
+  document.getElementById('groupSelect').addEventListener('change', function() {
+    state.settings.group = this.value;
+    persistSettings();
+    renderWeekNav();
+    renderSchedule();
+  });
+
   document.getElementById('btnSettings').addEventListener('click', openSettings);
-  document.getElementById('btnEditor').addEventListener('click', openEditor);
   document.getElementById('closeSettings').addEventListener('click', () => document.getElementById('modalSettings').classList.remove('open'));
-  document.getElementById('closeEditor').addEventListener('click', () => document.getElementById('modalEditor').classList.remove('open'));
+  document.getElementById('modalSettings').addEventListener('click', e => {
+    if (e.target.id === 'modalSettings') document.getElementById('modalSettings').classList.remove('open');
+  });
 
   document.getElementById('prevWeek').addEventListener('click', () => { state.weekOffset = (state.weekOffset||0) - 1; renderWeekNav(); renderSchedule(); });
   document.getElementById('nextWeek').addEventListener('click', () => { state.weekOffset = (state.weekOffset||0) + 1; renderWeekNav(); renderSchedule(); });
 
   document.getElementById('saveSettings').addEventListener('click', saveSettings);
-  document.getElementById('saveEditor').addEventListener('click', saveEditor);
-  document.getElementById('exportBackup').addEventListener('click', exportBackup);
-  document.getElementById('importBackup').addEventListener('click', () => document.getElementById('importFile').click());
-  document.getElementById('importFile').addEventListener('change', e => { if (e.target.files[0]) importBackup(e.target.files[0]); });
-  document.getElementById('resetEditor').addEventListener('click', resetToGitHub);
   document.getElementById('resetSettings').addEventListener('click', () => {
-    state.settings = Object.assign({}, DEFAULT_SETTINGS);
-    localStorage.setItem('sw_settings', JSON.stringify(state.settings));
+    state.settings = Object.assign({}, DEFAULT_SETTINGS, { group: state.settings.group });
+    persistSettings();
+    state.weekOffset = 0;
     applyStyles(); renderWeekNav(); renderSchedule(); openSettings();
   });
 
@@ -889,12 +976,12 @@ document.addEventListener('DOMContentLoaded', async function() {
   document.getElementById('s_panelBgOpacity').addEventListener('input', function() { document.getElementById('v_panelBgOpacity').textContent = this.value; });
   document.getElementById('s_panelRadius').addEventListener('input', function() { document.getElementById('v_panelRadius').textContent = this.value; });
   document.getElementById('s_panelPadding').addEventListener('input', function() { document.getElementById('v_panelPadding').textContent = this.value; });
+  document.getElementById('s_manualWeek').addEventListener('input', function() { document.getElementById('v_manualWeek').textContent = this.value || 0; });
 
   ['s_showDate','s_autoNextWeek','s_showEvents','s_highlight','s_showTimer','s_panelBorder'].forEach(id => {
     document.getElementById(id).addEventListener('click', function() { this.classList.toggle('on'); });
   });
 
-  // Таймер — раз в секунду (без полной перерисовки)
   setInterval(() => {
     const dayName = state.selectedDay;
     const wi = getWeekInfo();
