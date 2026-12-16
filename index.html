@@ -10,12 +10,60 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { width: 100%; min-height: 100vh; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
     background: linear-gradient(135deg, #0d0a12 0%, #1c0d0d 100%); background-attachment: fixed; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
   .top-buttons { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 100; }
   .top-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(21,16,28,0.8); backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(232,25,44,0.3); color: #fff; font-size: 18px; cursor: pointer;
     display: flex; align-items: center; justify-content: center; transition: background 0.2s ease, transform 0.2s ease; }
   .top-btn:active { background: rgba(232,25,44,0.4); transform: scale(0.95); }
+
   .app { padding: 60px 12px 20px; max-width: 600px; margin: 0 auto; }
+
+  /* ===== ВЫБОР ГРУППЫ (БОРД) ===== */
+  .group-board {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: rgba(21,16,28,0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px;
+    border: 1px solid rgba(232,25,44,0.25);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 0 18px rgba(232,25,44,0.08);
+  }
+  .group-board-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.5);
+    flex-shrink: 0;
+  }
+  .group-board-select {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(232,25,44,0.35);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%23e8192c' d='M2 4l4 4 4-4z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+  .group-board-select:focus { border-color: #e8192c; box-shadow: 0 0 12px rgba(232,25,44,0.3); }
+  .group-board-select option { background: #1c0d0d; color: #fff; }
+
+  /* Навигация по неделям */
   .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 8px 12px;
     background: rgba(21,16,28,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 12px;
     border: 1px solid rgba(232,25,44,0.2); }
@@ -25,11 +73,13 @@
   .week-nav-info { flex: 1; text-align: center; font-size: 12px; line-height: 1.3; }
   .week-nav-title { font-weight: 700; color: #fff; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
   .week-nav-sub { color: rgba(255,255,255,0.5); font-size: 11px; margin-top: 2px; }
+
   .header { margin-bottom: 16px; text-align: center; }
   .header-day { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #fff;
     text-shadow: 0 0 20px rgba(232,25,44,0.5); margin-bottom: 6px; }
   .header-info { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.5);
     text-transform: uppercase; letter-spacing: 1px; }
+
   .day-switcher { display: flex; justify-content: center; gap: 4px; margin-bottom: 20px; padding: 6px; background: rgba(21,16,28,0.7);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 12px; border: 1px solid rgba(232,25,44,0.2); }
   .day-btn { flex: 1 1 0; min-width: 0; height: 42px; border-radius: 8px; background: transparent; border: 1px solid transparent;
@@ -39,8 +89,10 @@
   .day-btn.active { background: #e8192c; color: #fff; border-color: #e8192c; box-shadow: 0 0 12px rgba(232,25,44,0.6); }
   .day-btn.weekend { color: rgba(255,255,255,0.3); }
   .day-btn.weekend.active { background: #770303; color: #fff; border-color: #770303; box-shadow: 0 0 12px rgba(119,3,3,0.6); }
+
   .panel { background: rgba(21,16,28,0.85); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(232,25,44,0.25); border-radius: 16px; padding: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); position: relative; }
+
   .timer { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; padding: 10px 14px;
     background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; transition: all 0.3s ease; }
   .timer-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.55); }
@@ -51,6 +103,7 @@
   .timer.state-lesson .timer-value { color: #ff5c6e; }
   .timer.state-idle { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
   .timer.state-idle .timer-value { color: rgba(255,255,255,0.6); }
+
   .lessons { display: flex; flex-direction: column; gap: 10px; }
   .lesson { display: flex; gap: 12px; align-items: flex-start; padding: 8px; border-radius: 10px;
     transition: background 0.3s ease, opacity 0.3s ease, border-color 0.3s ease; border-left: 3px solid transparent; position: relative; }
@@ -61,25 +114,31 @@
   .lesson-subitem .lesson-subject { font-size: 15px; font-weight: 600; color: #fff; word-wrap: break-word; overflow-wrap: break-word; line-height: 1.3; transition: color 0.3s ease; }
   .lesson-subitem .lesson-meta { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; word-wrap: break-word; overflow-wrap: break-word; line-height: 1.4; transition: color 0.3s ease; }
   .lesson-subitem + .lesson-subitem { padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.1); }
+
   .lesson.past { opacity: 0.45; border-left-color: rgba(150,150,150,0.5); background: rgba(255,255,255,0.03); }
   .lesson.past .lesson-num { background: rgba(150,150,150,0.2); border-color: rgba(150,150,150,0.6); color: rgba(200,200,200,0.85); }
   .lesson.past .lesson-subject { color: rgba(200,200,200,0.85); text-decoration: line-through; text-decoration-color: rgba(200,200,200,0.4); }
+
   .lesson.upcoming { border-left-color: #fbbf24; background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(251,191,36,0.04));
     box-shadow: inset 0 0 20px rgba(251,191,36,0.08); animation: pulseUpcoming 2.2s ease-in-out infinite; }
   .lesson.upcoming .lesson-num { background: rgba(251,191,36,0.25); border-color: #fbbf24; color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.5); }
   .lesson.upcoming .lesson-subject { color: #fbbf24; }
   .lesson.upcoming .lesson-meta { color: rgba(251,191,36,0.7); }
   @keyframes pulseUpcoming { 0%,100% { box-shadow: inset 0 0 20px rgba(251,191,36,0.08); } 50% { box-shadow: inset 0 0 28px rgba(251,191,36,0.22); } }
+
   .lesson.now { border-left-color: #e8192c; background: linear-gradient(90deg, rgba(232,25,44,0.25), rgba(232,25,44,0.06));
     box-shadow: inset 0 0 24px rgba(232,25,44,0.15), 0 0 16px rgba(232,25,44,0.2); }
   .lesson.now .lesson-num { background: #e8192c; border-color: #e8192c; color: #fff; box-shadow: 0 0 14px rgba(232,25,44,0.9); animation: pulseNow 1.6s ease-in-out infinite; }
   .lesson.now .lesson-subject { color: #fff; }
   @keyframes pulseNow { 0%,100% { box-shadow: 0 0 10px rgba(232,25,44,0.7); } 50% { box-shadow: 0 0 20px rgba(232,25,44,1); } }
+
   .lesson.event .lesson-num { background: rgba(255,180,80,0.2); border-color: var(--event, #fbbf24); color: var(--event, #fbbf24); font-size: 15px; }
   .lesson.event .lesson-subject { color: var(--event, #fbbf24); }
   .lesson.event.now { background: rgba(255,180,80,0.15); }
   .lesson.event.now .lesson-num { background: var(--event, #fbbf24); color: #1c0d0d; box-shadow: 0 0 12px var(--event, #fbbf24); }
+
   .empty { text-align: center; padding: 30px 10px; font-size: 14px; color: rgba(255,255,255,0.4); }
+
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     z-index: 1000; display: none; flex-direction: column; overflow-y: auto; padding: 20px 16px 40px; }
   .modal.open { display: flex; }
@@ -88,6 +147,7 @@
   .modal-title { font-size: 18px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
   .modal-close { width: 36px; height: 36px; border-radius: 50%; background: rgba(232,25,44,0.2); border: 1px solid rgba(232,25,44,0.4);
     color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
   .setting { margin-bottom: 16px; }
   .setting label { display: block; font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 6px; letter-spacing: 0.5px; }
   .setting input[type="text"], .setting input[type="date"], .setting input[type="number"], .setting select {
@@ -98,10 +158,12 @@
   .setting input[type="color"] { width: 100%; height: 40px; padding: 2px; background: rgba(21,16,28,0.9);
     border: 1px solid rgba(232,25,44,0.3); border-radius: 8px; cursor: pointer; }
   .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
   .switch { position: relative; width: 44px; height: 24px; background: rgba(255,255,255,0.15); border-radius: 12px; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
   .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
   .switch.on { background: #e8192c; }
   .switch.on::after { transform: translateX(20px); }
+
   .btn { width: 100%; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
     border: 1px solid; transition: all 0.2s ease; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; }
   .btn:active { transform: scale(0.98); }
@@ -109,12 +171,7 @@
   .btn-primary:active { background: #c41224; }
   .btn-secondary { background: transparent; border-color: rgba(232,25,44,0.4); color: #fff; }
   .btn-secondary:active { background: rgba(232,25,44,0.2); }
-  .btn-danger { background: transparent; border-color: rgba(232,25,44,0.4); color: #ff4d63; }
-  .editor-area { width: 100%; min-height: 200px; padding: 12px; background: rgba(21,16,28,0.9); border: 1px solid rgba(232,25,44,0.3);
-    border-radius: 8px; color: #fff; font-family: "Consolas", "Courier New", monospace; font-size: 12px; line-height: 1.5; outline: none;
-    resize: vertical; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
-  .editor-area:focus { border-color: #e8192c; }
-  .editor-label { font-size: 12px; color: rgba(255,255,255,0.7); margin: 16px 0 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(232,25,44,0.4); border-radius: 3px; }
@@ -123,11 +180,18 @@
 <body>
 
   <div class="top-buttons">
-    <button class="top-btn" id="btnEditor" title="Редактор данных">✏</button>
     <button class="top-btn" id="btnSettings" title="Настройки">⚙</button>
   </div>
 
   <div class="app">
+
+    <!-- БОРД ВЫБОРА ГРУППЫ -->
+    <div class="group-board" id="groupBoard">
+      <span class="group-board-label">Группа</span>
+      <select class="group-board-select" id="groupSelect"></select>
+    </div>
+
+    <!-- Навигация по неделям -->
     <div class="week-nav">
       <button class="week-nav-btn" id="prevWeek">←</button>
       <div class="week-nav-info">
@@ -166,11 +230,6 @@
     </div>
 
     <div class="setting">
-      <label>Группа</label>
-      <select id="s_group"></select>
-    </div>
-
-    <div class="setting">
       <label>Формат даты</label>
       <select id="s_dateFormat">
         <option value="dd.mm">12.10</option>
@@ -201,31 +260,12 @@
     <button class="btn btn-secondary" id="resetSettings">Сбросить к дефолту</button>
   </div>
 
-  <!-- Редактор -->
-  <div class="modal" id="modalEditor">
-    <div class="modal-header">
-      <div class="modal-title">Редактор данных</div>
-      <button class="modal-close" id="closeEditor">✕</button>
-    </div>
-    <div class="editor-label">Расписание (JSON)</div>
-    <textarea class="editor-area" id="ed_raspisanie" rows="12"></textarea>
-    <div class="editor-label">Звонки (JSON)</div>
-    <textarea class="editor-area" id="ed_zvony" rows="12"></textarea>
-    <div class="editor-label">Семестры (JSON)</div>
-    <textarea class="editor-area" id="ed_semesters" rows="6"></textarea>
-    <button class="btn btn-primary" id="saveEditor">Сохранить (localStorage)</button>
-    <button class="btn btn-secondary" id="exportBackup">Экспорт backup</button>
-    <button class="btn btn-secondary" id="importBackup">Импорт backup</button>
-    <input type="file" id="importFile" accept=".json" style="display:none;">
-    <button class="btn btn-danger" id="resetEditor">Сбросить к данным с GitHub</button>
-  </div>
-
 <script>
 /* ============================================================
    КОНФИГ
    ============================================================ */
-const GH_USER = 'volk0423';      // ← заменить
-const GH_REPO = 'schedule';      // ← заменить
+const GH_USER = 'volk0423';
+const GH_REPO = 'schedule';
 const GH_BRANCH = 'main';
 const DATA_BASE = `https://cdn.jsdelivr.net/gh/${GH_USER}/${GH_REPO}@${GH_BRANCH}/data/`;
 
@@ -289,7 +329,6 @@ async function load() {
   const saved = JSON.parse(localStorage.getItem('sw_settings') || 'null') || {};
   state.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
 
-  // Валидация группы
   const groups = Object.keys(state.raspisanie || {});
   if (!state.settings.group || !state.raspisanie[state.settings.group]) {
     state.settings.group = groups[0] || null;
@@ -524,6 +563,27 @@ function renderDaySwitcher() {
 }
 
 /* ============================================================
+   БОРД ГРУПП
+   ============================================================ */
+function renderGroupSelect() {
+  const sel = document.getElementById('groupSelect');
+  sel.innerHTML = '';
+  const groups = getGroups();
+  if (!groups.length) {
+    const o = document.createElement('option');
+    o.textContent = 'Нет групп';
+    sel.appendChild(o);
+    return;
+  }
+  groups.forEach(g => {
+    const o = document.createElement('option');
+    o.value = g; o.textContent = g;
+    if (g === state.settings.group) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+/* ============================================================
    НАВИГАЦИЯ ПО НЕДЕЛЯМ
    ============================================================ */
 function renderWeekNav() {
@@ -694,20 +754,8 @@ function makeEventRow(ev, isToday) {
 /* ============================================================
    НАСТРОЙКИ
    ============================================================ */
-function fillGroups() {
-  const sel = document.getElementById('s_group');
-  sel.innerHTML = '';
-  getGroups().forEach(g => {
-    const o = document.createElement('option');
-    o.value = g; o.textContent = g;
-    if (g === state.settings.group) o.selected = true;
-    sel.appendChild(o);
-  });
-}
-
 function openSettings() {
   const s = state.settings;
-  fillGroups();
   document.getElementById('s_dateFormat').value = s.dateFormat;
   document.getElementById('s_fontSize').value = s.fontSize;
   document.getElementById('v_fontSize').textContent = s.fontSize;
@@ -733,7 +781,6 @@ function openSettings() {
 
 function saveSettings() {
   const s = state.settings;
-  s.group = document.getElementById('s_group').value;
   s.dateFormat = document.getElementById('s_dateFormat').value;
   s.fontSize = parseInt(document.getElementById('s_fontSize').value);
   s.accentColor = document.getElementById('s_accentColor').value;
@@ -762,77 +809,9 @@ function saveSettings() {
 }
 
 /* ============================================================
-   РЕДАКТОР (только localStorage + backup)
-   ============================================================ */
-function openEditor() {
-  document.getElementById('ed_raspisanie').value = JSON.stringify(state.raspisanie, null, 2);
-  document.getElementById('ed_zvony').value = JSON.stringify(state.zvony, null, 2);
-  document.getElementById('ed_semesters').value = JSON.stringify(state.semesters, null, 2);
-  document.getElementById('modalEditor').classList.add('open');
-}
-
-function saveEditor() {
-  try {
-    state.raspisanie = JSON.parse(document.getElementById('ed_raspisanie').value);
-    state.zvony = JSON.parse(document.getElementById('ed_zvony').value);
-    state.semesters = JSON.parse(document.getElementById('ed_semesters').value);
-    localStorage.setItem('sw_raspisanie', JSON.stringify(state.raspisanie));
-    localStorage.setItem('sw_zvony', JSON.stringify(state.zvony));
-    localStorage.setItem('sw_semesters', JSON.stringify(state.semesters));
-    renderWeekNav();
-    renderSchedule();
-    document.getElementById('modalEditor').classList.remove('open');
-    alert('Сохранено локально. Для публикации — коммит в GitHub.');
-  } catch (e) {
-    alert('Ошибка JSON: ' + e.message);
-  }
-}
-
-function exportBackup() {
-  const backup = { version: 1, exportedAt: new Date().toISOString(),
-    raspisanie: state.raspisanie, zvony: state.zvony, semesters: state.semesters, settings: state.settings };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'schedule-backup-' + new Date().toISOString().slice(0,10) + '.json';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function importBackup(file) {
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (data.raspisanie) state.raspisanie = data.raspisanie;
-      if (data.zvony) state.zvony = data.zvony;
-      if (data.semesters) state.semesters = data.semesters;
-      if (data.settings) state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
-      localStorage.setItem('sw_settings', JSON.stringify(state.settings));
-      applyStyles(); renderWeekNav(); renderSchedule();
-      document.getElementById('modalEditor').classList.remove('open');
-      alert('Импортировано');
-    } catch (err) { alert('Ошибка импорта: ' + err.message); }
-  };
-  reader.readAsText(file);
-}
-
-async function resetToGitHub() {
-  if (!confirm('Перезагрузить данные с GitHub? Локальные правки будут потеряны.')) return;
-  localStorage.removeItem('sw_raspisanie');
-  localStorage.removeItem('sw_zvony');
-  localStorage.removeItem('sw_semesters');
-  await load();
-  applyStyles(); renderWeekNav(); renderSchedule();
-  document.getElementById('modalEditor').classList.remove('open');
-}
-
-/* ============================================================
    INIT
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async function() {
-  // Telegram init
   if (window.Telegram && Telegram.WebApp) {
     Telegram.WebApp.ready();
     Telegram.WebApp.expand();
@@ -842,13 +821,13 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   await load();
 
-  // Синхронизация настроек из Telegram CloudStorage (если есть)
   if (state.isTelegram && Telegram.WebApp.CloudStorage) {
     Telegram.WebApp.CloudStorage.getItem('sw_settings', (err, val) => {
       if (val) {
         try {
           const cloud = JSON.parse(val);
           state.settings = Object.assign({}, state.settings, cloud);
+          renderGroupSelect();
           applyStyles(); renderSchedule();
         } catch(_) {}
       }
@@ -861,26 +840,27 @@ document.addEventListener('DOMContentLoaded', async function() {
   const todayName = getTodayDayName();
   state.selectedDay = (todayName === 'Суббота' || todayName === 'Воскресенье') ? 'Понедельник' : todayName;
 
+  renderGroupSelect();
   applyStyles();
   renderWeekNav();
   renderSchedule();
 
+  document.getElementById('groupSelect').addEventListener('change', function() {
+    state.settings.group = this.value;
+    localStorage.setItem('sw_settings', JSON.stringify(state.settings));
+    renderWeekNav();
+    renderSchedule();
+  });
+
   document.getElementById('btnSettings').addEventListener('click', openSettings);
-  document.getElementById('btnEditor').addEventListener('click', openEditor);
   document.getElementById('closeSettings').addEventListener('click', () => document.getElementById('modalSettings').classList.remove('open'));
-  document.getElementById('closeEditor').addEventListener('click', () => document.getElementById('modalEditor').classList.remove('open'));
 
   document.getElementById('prevWeek').addEventListener('click', () => { state.weekOffset = (state.weekOffset||0) - 1; renderWeekNav(); renderSchedule(); });
   document.getElementById('nextWeek').addEventListener('click', () => { state.weekOffset = (state.weekOffset||0) + 1; renderWeekNav(); renderSchedule(); });
 
   document.getElementById('saveSettings').addEventListener('click', saveSettings);
-  document.getElementById('saveEditor').addEventListener('click', saveEditor);
-  document.getElementById('exportBackup').addEventListener('click', exportBackup);
-  document.getElementById('importBackup').addEventListener('click', () => document.getElementById('importFile').click());
-  document.getElementById('importFile').addEventListener('change', e => { if (e.target.files[0]) importBackup(e.target.files[0]); });
-  document.getElementById('resetEditor').addEventListener('click', resetToGitHub);
   document.getElementById('resetSettings').addEventListener('click', () => {
-    state.settings = Object.assign({}, DEFAULT_SETTINGS);
+    state.settings = Object.assign({}, DEFAULT_SETTINGS, { group: state.settings.group });
     localStorage.setItem('sw_settings', JSON.stringify(state.settings));
     applyStyles(); renderWeekNav(); renderSchedule(); openSettings();
   });
@@ -894,7 +874,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById(id).addEventListener('click', function() { this.classList.toggle('on'); });
   });
 
-  // Таймер — раз в секунду (без полной перерисовки)
   setInterval(() => {
     const dayName = state.selectedDay;
     const wi = getWeekInfo();
