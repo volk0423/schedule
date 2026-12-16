@@ -22,9 +22,9 @@
     width:100%; min-height:100vh; color:#f7f8fc;
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(ellipse at 12% 0%, rgba(255,54,91,.19), transparent 34rem),
-      radial-gradient(ellipse at 100% 42%, rgba(105,79,180,.14), transparent 32rem),
-      linear-gradient(155deg,#090b12 0%,#101321 55%,#0b0d16 100%);
+      radial-gradient(ellipse at 12% 0%, rgba(255, 0, 47, 0.397), transparent 34rem),
+      radial-gradient(ellipse at 100% 42%, rgba(255, 115, 0, 0.24), transparent 32rem),
+      linear-gradient(155deg,#120f09 0%,#101321 55%,#0b0d16 100%);
     background-attachment:fixed; overflow-x:hidden; -webkit-font-smoothing:antialiased;
   }
   button, select, input { font:inherit; }
@@ -49,14 +49,28 @@
   .group-board { display:flex; align-items:center; gap:12px; padding:12px 15px; margin-bottom:12px; }
   .group-board-label { flex-shrink:0; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
   .group-board-select {
-    flex:1; min-width:0; padding:9px 34px 9px 12px; border:1px solid rgba(255,255,255,.1);
-    border-radius:11px; outline:none; color:#fff; background-color:rgba(8,10,17,.55);
-    font-size:14px; font-weight:700; cursor:pointer; appearance:none; -webkit-appearance:none;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%23ff6680' d='M2 4l4 4 4-4z'/></svg>");
-    background-repeat:no-repeat; background-position:right 13px center;
+    flex:1; min-width:0; min-height:43px; padding:10px 43px 10px 14px;
+    border:1px solid rgba(255,255,255,.11); border-radius:13px; outline:none; color:#f7f8fc;
+    background-color:rgba(12,15,25,.82); font-size:13px; font-weight:750; cursor:pointer;
+    appearance:none; -webkit-appearance:none; box-shadow:inset 0 1px rgba(255,255,255,.035);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path d='m3 5 4 4 4-4' fill='none' stroke='%23ff8297' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat; background-position:right 14px center;
+    transition:border-color .2s,box-shadow .2s,background-color .2s;
   }
-  .group-board-select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,54,91,.13); }
+  .group-board-select:hover { background-color:rgba(22,26,40,.96); border-color:rgba(255,130,151,.32); }
+  .group-board-select:focus { border-color:var(--accent); box-shadow:0 0 0 4px rgba(255,54,91,.13),inset 0 1px rgba(255,255,255,.04); }
   .group-board-select option, .setting select option { background:#171a29; color:#fff; }
+  .setting select {
+    min-height:45px !important; padding:11px 42px 11px 13px !important; border-radius:13px !important;
+    border:1px solid rgba(255,255,255,.11) !important; color:#f4f5f9 !important;
+    background-color:rgba(12,15,25,.9) !important; font-size:12px !important; font-weight:700 !important;
+    appearance:none; -webkit-appearance:none; cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path d='m3 5 4 4 4-4' fill='none' stroke='%23ff8297' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat; background-position:right 14px center;
+    box-shadow:inset 0 1px rgba(255,255,255,.035); transition:border-color .2s,box-shadow .2s;
+  }
+  .setting select:hover { border-color:rgba(255,130,151,.32) !important; }
+  .setting select:focus-visible { outline:none; border-color:var(--accent) !important; box-shadow:0 0 0 4px rgba(255,54,91,.13); }
 
   .week-nav { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 12px; margin-bottom:27px; }
   .week-nav-btn {
@@ -102,18 +116,41 @@
     box-shadow:0 22px 65px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.035);
   }
   .timer {
-    display:flex; align-items:center; justify-content:space-between; gap:14px;
-    margin-bottom:16px; padding:13px 15px; border-radius:15px;
-    background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.075); transition:.25s ease;
+    display:block; position:relative; overflow:hidden; margin-bottom:17px; padding:17px 18px 14px;
+    border-radius:16px; background:#202833;
+    border:1px solid rgba(255,255,255,.075);
+    box-shadow:0 8px 22px rgba(0,0,0,.12);
   }
-  .timer-label { color:#a0a6b8; font-size:10px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; }
-  .timer-value { color:#fff; font-size:21px; font-weight:850; font-variant-numeric:tabular-nums; letter-spacing:1px; }
-  .timer.state-break { background:rgba(245,189,88,.09); border-color:rgba(245,189,88,.24); }
-  .timer.state-break .timer-value { color:#f5bd58; }
-  .timer.state-lesson { background:rgba(255,54,91,.1); border-color:rgba(255,54,91,.25); }
-  .timer.state-lesson .timer-value { color:#ff7189; }
-  .timer.state-idle { background:rgba(255,255,255,.035); border-color:rgba(255,255,255,.07); }
-  .timer.state-idle .timer-value { color:#a0a6b8; }
+  .timer::before { content:none; }
+  .timer-topline { position:relative; z-index:1; display:flex; align-items:center; gap:13px; }
+  .timer-status-icon {
+    display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px;
+    border-radius:11px; color:#b8c2d0; background:rgba(255,255,255,.065);
+    font-size:17px;
+  }
+  .timer-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+  .timer-kicker,.timer-count-caption { color:#9aa6b5; font-size:9px; font-weight:650; letter-spacing:.45px; }
+  .timer-label { color:#f1f3f6; font-size:13px; font-weight:700; line-height:1.3; }
+  .timer-detail { color:#a0aab8; font-size:11px; line-height:1.4; }
+  .timer-count-wrap { display:flex; flex-direction:column; align-items:flex-end; gap:5px; padding-left:8px; }
+  .timer-value { color:#f4f6f8; font-size:clamp(25px,6vw,31px); font-weight:750; font-variant-numeric:tabular-nums; letter-spacing:-1px; line-height:1; white-space:nowrap; }
+  .timer-progress { position:relative; z-index:1; height:4px; margin-top:16px; overflow:hidden; border-radius:20px; background:rgba(255,255,255,.1); }
+  .timer-progress-fill { width:0%; height:100%; border-radius:inherit; background:var(--timer-color,#9aa8b8); transition:width .45s linear; }
+  .timer-bottomline { display:flex; justify-content:space-between; gap:10px; margin-top:9px; color:#9aa6b5; font-size:10px; font-weight:500; }
+  .timer.state-break { --timer-color:#d6aa62; background:#292820; border-color:rgba(214,170,98,.18); }
+  .timer.state-break .timer-status-icon { color:#e0b875; background:rgba(214,170,98,.11); }
+  .timer.state-break .timer-value { color:#e8c78f; }
+  .timer.state-lesson { --timer-color:#d77983; background:#292329; border-color:rgba(215,121,131,.18); }
+  .timer.state-lesson .timer-status-icon { color:#e49aa2; background:rgba(215,121,131,.11); }
+  .timer.state-lesson .timer-value { color:#efb0b6; }
+  .timer.state-idle { --timer-color:#8795a5; background:#202833; }
+  .timer.state-idle .timer-value { color:#c3ccd6; }
+  @media(max-width:420px) {
+    .timer { padding:15px 13px 12px; }
+    .timer-status-icon { width:35px;height:35px;flex-basis:35px; }
+    .timer-value { font-size:23px; }
+    .timer-bottomline { font-size:9px; }
+  }
 
   .lessons { display:flex; flex-direction:column; gap:9px; }
   .lesson {
@@ -273,8 +310,23 @@
 
     <div class="panel">
       <div class="timer state-idle" id="timer">
-        <span class="timer-label" id="timerLabel">Загрузка…</span>
-        <span class="timer-value" id="timerValue">--:--</span>
+        <div class="timer-topline">
+          <div class="timer-status-icon" id="timerIcon" aria-hidden="true">◷</div>
+          <div class="timer-copy">
+            <span class="timer-kicker">СЕЙЧАС</span>
+            <span class="timer-label" id="timerLabel">Загрузка…</span>
+            <span class="timer-detail" id="timerDetail">Обновляется автоматически</span>
+          </div>
+          <div class="timer-count-wrap">
+            <span class="timer-count-caption">ОСТАЛОСЬ</span>
+            <span class="timer-value" id="timerValue">--:--</span>
+          </div>
+        </div>
+        <div class="timer-progress"><div class="timer-progress-fill" id="timerProgressFill"></div></div>
+        <div class="timer-bottomline">
+          <span id="timerProgressText">Ожидание расписания</span>
+          <span id="timerEndTime">—</span>
+        </div>
       </div>
       <div class="lessons" id="lessons">
         <div class="empty">Загрузка...</div>
@@ -328,6 +380,7 @@
           <div class="setting setting-color"><div class="setting-copy"><strong>Основной акцент</strong><small>Цвет активных элементов</small></div><input type="color" id="s_accentColor"></div>
           <div class="setting setting-color"><div class="setting-copy"><strong>Акцент выходных</strong><small>Дополнительный цвет</small></div><input type="color" id="s_darkRedColor"></div>
           <div class="setting setting-color"><div class="setting-copy"><strong>Цвет событий</strong><small>Выделение специальных событий</small></div><input type="color" id="s_eventColor"></div>
+          <div class="setting setting-color"><div class="setting-copy"><strong>Фон сайта</strong><small>Основной цвет страницы</small></div><input type="color" id="s_pageBgColor"></div>
           <div class="setting setting-color"><div class="setting-copy"><strong>Цвет панели</strong><small>Фон карточки расписания</small></div><input type="color" id="s_panelBgColor"></div>
           <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Прозрачность панели</strong><small>Насколько плотным будет фон</small></div><output><span id="v_panelBgOpacity">85</span>%</output></div><input type="range" id="s_panelBgOpacity" min="0" max="100" step="1"></div>
           <div class="setting setting-toggle"><div class="setting-copy"><strong>Рамка панели</strong><small>Тонкая граница вокруг расписания</small></div><div class="switch" id="s_panelBorder" role="switch" aria-label="Рамка панели"></div></div>
@@ -368,7 +421,8 @@ const DEFAULT_SETTINGS = {
   accentColor: "#e8192c",
   darkRedColor: "#770303",
   eventColor: "#fbbf24",
-  panelBgColor: "#15101c",
+  pageBgColor: "#171b22",
+  panelBgColor: "#1b222c",
   panelBgOpacity: 85,
   panelBorder: true,
   panelRadius: 16,
@@ -449,8 +503,9 @@ function hexToRgb(hex) {
 }
 function formatDuration(minutes) {
   if (minutes <= 0) return '00:00';
-  const m = Math.floor(minutes);
-  const s = Math.floor((minutes - m) * 60);
+  const totalSeconds = Math.max(0, Math.ceil(minutes * 60));
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
   return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
 }
 
@@ -561,46 +616,78 @@ function updateTimer(dayName, lessons, zvony, isToday) {
   const timerEl = document.getElementById('timer');
   const timerLabel = document.getElementById('timerLabel');
   const timerValue = document.getElementById('timerValue');
+  const timerDetail = document.getElementById('timerDetail');
+  const timerIcon = document.getElementById('timerIcon');
+  const progress = document.getElementById('timerProgressFill');
+  const progressText = document.getElementById('timerProgressText');
+  const endTime = document.getElementById('timerEndTime');
 
   if (!state.settings.showTimer) { timerEl.style.display = 'none'; return; }
   timerEl.style.display = '';
 
+  const setProgress = (pct, label, until) => {
+    progress.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    progressText.textContent = label;
+    endTime.textContent = until || '—';
+  };
+
   if (!isToday) {
     timerEl.className = 'timer state-idle';
-    timerLabel.textContent = 'Таймер только для сегодня';
+    timerIcon.textContent = '◷';
+    timerLabel.textContent = 'Таймер на сегодня';
+    timerDetail.textContent = 'Выбран другой день расписания';
     timerValue.textContent = '--:--';
+    setProgress(0, 'Таймер доступен для текущего дня', '—');
     return;
   }
 
   const now = new Date();
   const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
-
   const sorted = zvony.filter(z => z.type !== 'event').slice().sort((a,b) => timeToMin(a.start) - timeToMin(b.start));
-  let current = null, next = null;
+  let current = null, next = null, previous = null;
   for (let i = 0; i < sorted.length; i++) {
     const z = sorted[i];
     const start = timeToMin(z.start), end = timeToMin(z.end);
     if (nowMin >= start && nowMin < end) { current = z; next = sorted[i+1] || null; break; }
     if (nowMin < start) { next = z; break; }
+    previous = z;
   }
 
   if (current) {
-    const left = timeToMin(current.end) - nowMin;
+    const start = timeToMin(current.start), end = timeToMin(current.end);
+    const left = Math.max(0, end - nowMin);
+    const elapsed = nowMin - start;
+    const pct = (elapsed / Math.max(1, end - start)) * 100;
     timerEl.className = 'timer state-lesson';
-    timerLabel.textContent = 'До перемены';
+    timerIcon.textContent = '▣';
+    timerLabel.textContent = current.num ? current.num + '-й урок · идёт сейчас' : 'Занятие идёт сейчас';
+    timerDetail.textContent = current.name || current.subject || 'Сейчас идёт занятие';
     timerValue.textContent = formatDuration(left);
+    setProgress(pct, 'Начало · ' + current.start, 'Конец · ' + current.end);
     return;
   }
+
   if (next) {
-    const left = timeToMin(next.start) - nowMin;
+    const nextStart = timeToMin(next.start);
+    const left = Math.max(0, nextStart - nowMin);
+    const prevEnd = previous ? timeToMin(previous.end) : Math.max(0, nowMin - left);
+    const gapLength = Math.max(1, nextStart - prevEnd);
+    const pct = Math.max(0, Math.min(100, ((nowMin - prevEnd) / gapLength) * 100));
     timerEl.className = 'timer state-break';
-    timerLabel.textContent = 'До ' + next.num + '-го урока';
+    timerIcon.textContent = '☕';
+    timerLabel.textContent = next.num ? 'До ' + next.num + '-го урока' : 'До следующего занятия';
+    timerDetail.textContent = previous ? 'Сейчас перемена' : 'Первое занятие сегодня';
     timerValue.textContent = formatDuration(left);
+    setProgress(pct, previous ? 'Перемена' : 'До начала занятий', 'Начало · ' + next.start);
     return;
   }
+
   timerEl.className = 'timer state-idle';
-  timerLabel.textContent = 'Уроки закончились';
-  timerValue.textContent = '--:--';
+  timerIcon.textContent = '✓';
+  timerLabel.textContent = 'На сегодня всё';
+  timerDetail.textContent = 'Занятия по расписанию закончились';
+  timerValue.textContent = '00:00';
+  setProgress(100, 'Все занятия завершены', previous ? 'Последний урок · ' + previous.end : 'Хорошего дня!');
 }
 
 /* ============================================================
@@ -612,6 +699,7 @@ function applyStyles() {
   root.style.setProperty('--accent', s.accentColor);
   root.style.setProperty('--dark-red', s.darkRedColor);
   root.style.setProperty('--event', s.eventColor);
+  root.style.setProperty('--page-bg', s.pageBgColor || DEFAULT_SETTINGS.pageBgColor);
 
   document.body.style.fontSize = s.fontSize + 'px';
 
@@ -856,6 +944,7 @@ function openSettings() {
   document.getElementById('s_accentColor').value = s.accentColor;
   document.getElementById('s_darkRedColor').value = s.darkRedColor;
   document.getElementById('s_eventColor').value = s.eventColor;
+  document.getElementById('s_pageBgColor').value = s.pageBgColor || DEFAULT_SETTINGS.pageBgColor;
   document.getElementById('s_panelBgColor').value = s.panelBgColor;
   document.getElementById('s_panelBgOpacity').value = s.panelBgOpacity;
   document.getElementById('v_panelBgOpacity').textContent = s.panelBgOpacity;
@@ -889,6 +978,7 @@ function saveSettings() {
   s.accentColor = document.getElementById('s_accentColor').value;
   s.darkRedColor = document.getElementById('s_darkRedColor').value;
   s.eventColor = document.getElementById('s_eventColor').value;
+  s.pageBgColor = document.getElementById('s_pageBgColor').value;
   s.panelBgColor = document.getElementById('s_panelBgColor').value;
   s.panelBgOpacity = parseInt(document.getElementById('s_panelBgOpacity').value, 10);
   s.panelRadius = parseInt(document.getElementById('s_panelRadius').value, 10);
