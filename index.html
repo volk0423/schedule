@@ -21,10 +21,14 @@
   html, body {
     width:100%; min-height:100vh; color:#f7f8fc;
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background:
-      radial-gradient(ellipse at 12% 0%, rgba(255, 0, 47, 0.19), transparent 34rem),
-      radial-gradient(ellipse at 100% 42%, rgba(64, 0, 255, 0.14), transparent 32rem),
-      linear-gradient(155deg,#090b12 0%,#101321 55%,#0b0d16 100%);
+    background-color: var(--page-bg, #111827);
+    background-image:
+      radial-gradient(ellipse 42rem 30rem at 8% 8%, rgba(91, 123, 170, .24), transparent 72%),
+      radial-gradient(ellipse 34rem 28rem at 94% 18%, rgba(113, 91, 153, .19), transparent 70%),
+      radial-gradient(ellipse 40rem 32rem at 52% 100%, rgba(49, 104, 112, .16), transparent 72%),
+      linear-gradient(145deg, #121b2a 0%, #171b2b 48%, #101a25 100%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     background-attachment:fixed; overflow-x:hidden; -webkit-font-smoothing:antialiased;
   }
   button, select, input { font:inherit; }
@@ -167,6 +171,19 @@
   .lesson-subjects { display:flex; flex-direction:column; gap:8px; }
   .lesson-subitem .lesson-subject { color:#f4f5fa; font-size:15px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; transition:color .25s; }
   .lesson-subitem .lesson-meta { margin-top:5px; color:#8990a4; font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
+  .lesson-merge {
+    display:inline-flex; align-items:center; gap:6px; width:fit-content; max-width:100%;
+    margin-top:8px; padding:6px 9px; border-radius:9px;
+    color:#b9d8ff; background:rgba(91,151,220,.12);
+    border:1px solid rgba(112,169,235,.2);
+    font-size:10px; font-weight:700; line-height:1.35; overflow-wrap:anywhere;
+  }
+  .lesson-merge::before {
+    content:"⇄"; display:grid; place-items:center; width:16px; height:16px;
+    flex:0 0 16px; border-radius:5px; color:#d5e8ff;
+    background:rgba(112,169,235,.18); font-size:12px;
+  }
+
   .lesson-subitem + .lesson-subitem { padding-top:9px; border-top:1px solid rgba(255,255,255,.075); }
   .lesson.past { opacity:.42; background:rgba(255,255,255,.018); border-color:rgba(255,255,255,.035); }
   .lesson.past .lesson-num { color:#9da2b1; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.08); }
@@ -594,6 +611,27 @@ function getLessonsForDay(dayName, weekNum) {
   return list.filter(l => isLessonForWeek(l, weekNum));
 }
 
+// Ищем другие группы, у которых в это же время занят тот же кабинет.
+function getRoomOverlapGroups(dayName, lessonNum, room, weekNum) {
+  if (room === undefined || room === null || String(room).trim() === '') return [];
+  const roomKey = String(room).trim().toLowerCase().replace(/\\s+/g, '');
+  const currentGroup = state.settings.group;
+  const matches = [];
+
+  for (const [groupName, groupSchedule] of Object.entries(state.raspisanie || {})) {
+    if (groupName === currentGroup) continue;
+    const dayLessons = (groupSchedule && groupSchedule[dayName]) || [];
+    const sharesRoom = dayLessons.some(other =>
+      Number(other.num) === Number(lessonNum) &&
+      isLessonForWeek(other, weekNum) &&
+      other.room !== undefined && other.room !== null &&
+      String(other.room).trim().toLowerCase().replace(/\\s+/g, '') === roomKey
+    );
+    if (sharesRoom) matches.push(groupName);
+  }
+  return matches;
+}
+
 /* ============================================================
    ТЕКУЩИЙ УРОК
    ============================================================ */
@@ -884,6 +922,16 @@ function renderSchedule() {
       if (timeStr) parts.push(timeStr);
       meta.textContent = parts.join(' · ');
       itemEl.appendChild(subj); itemEl.appendChild(meta);
+
+      const sharedGroups = getRoomOverlapGroups(dayName, num, item.room, weekInfo.num);
+      if (sharedGroups.length) {
+        const merge = document.createElement('div');
+        merge.className = 'lesson-merge';
+        merge.textContent = 'Совмещёнка с ' + sharedGroups.join(', ');
+        merge.title = 'В это же время в кабинете ' + item.room + ' занимается другая группа';
+        itemEl.appendChild(merge);
+      }
+
       subjectsWrap.appendChild(itemEl);
     });
 
