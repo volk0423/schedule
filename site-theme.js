@@ -14,7 +14,7 @@ function apply(){const r=document.documentElement;r.style.setProperty('--ui-bg',
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}apply()}
 function sync(){[['Bg','bg'],['Surface','surface'],['Accent','accent']].forEach(([id,k])=>{if($('tf'+id))$('tf'+id).value=s[k]});[['Scale','scale','%'],['Radius','radius','px'],['Spacing','spacing','%']].forEach(([id,k,u])=>{if($('tf'+id)){$('tf'+id).value=s[k];$('tf'+id+'Out').textContent=s[k]+u}});if($('siteThemeSelect'))$('siteThemeSelect').value=s.preset}
 function mount(){
-const host=document.querySelector('.top-buttons')||document.body;
+let host=document.querySelector('.top-buttons');if(!host){host=document.createElement('div');host.className='top-buttons';document.body.appendChild(host)}
 const select=document.createElement('select');select.id='siteThemeSelect';select.setAttribute('aria-label','Цветовая тема');select.title='Цветовая тема';select.innerHTML=Object.entries(presets).map(([v,p])=>'<option value="'+v+'">'+p.name+'</option>').join('');
 select.addEventListener('change',()=>{s={...s,...presets[select.value],preset:select.value};save();sync()});
 const trigger=document.createElement('button');trigger.type='button';trigger.className='theme-advanced-trigger';trigger.textContent='⚙';trigger.title='Тонкая настройка темы';trigger.setAttribute('aria-label','Тонкая настройка темы');
