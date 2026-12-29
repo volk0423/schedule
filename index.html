@@ -298,6 +298,7 @@
   </div>
 
   <div class="app">
+  <div style="text-align:right;margin-bottom:10px"><a href="./teachers.html" style="color:#ff91a5;font-size:12px;font-weight:700;text-decoration:none">Преподаватели →</a></div>
 
     <!-- БОРД ВЫБОРА ГРУППЫ -->
     <div class="group-board" id="groupBoard">
@@ -414,6 +415,8 @@
     </div>
   </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
 <script>
 /* ============================================================
    КОНФИГ
@@ -466,28 +469,30 @@ let state = {
    ============================================================ */
 async function load() {
   try {
-    const [rasp, zvony, sem] = await Promise.all([
+    const [fallbackRasp, zvony] = await Promise.all([
       fetch(DATA_BASE + 'raspisanie.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-      fetch(DATA_BASE + 'zvony.json').then(r => r.json()),
-      fetch(DATA_BASE + 'semesters.json').then(r => r.json())
+      fetch(DATA_BASE + 'zvony.json').then(r => r.json())
     ]);
+    let rasp = fallbackRasp;
+    if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY && !window.SUPABASE_ANON_KEY.includes('PASTE_')) {
+      try {
+        const db = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+        const result = await db.from('schedule_data').select('data').eq('id', 1).maybeSingle();
+        if (!result.error && result.data && result.data.data) rasp = result.data.data;
+      } catch (dbError) { console.warn('Supabase schedule unavailable; using published JSON.', dbError); }
+    }
     state.raspisanie = rasp;
     state.zvony = zvony;
-    state.semesters = sem;
   } catch (e) {
     console.error('Load failed:', e);
     state.raspisanie = {};
     state.zvony = {};
-    state.semesters = [{ name: '1 семестр', startDate: '2026-09-01', endDate: '2026-12-28' }];
   }
 
   const saved = JSON.parse(localStorage.getItem('sw_settings') || 'null') || {};
   state.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
-
   const groups = Object.keys(state.raspisanie || {});
-  if (!state.settings.group || !state.raspisanie[state.settings.group]) {
-    state.settings.group = groups[0] || null;
-  }
+  if (!state.settings.group || !state.raspisanie[state.settings.group]) state.settings.group = groups[0] || null;
 }
 
 /* ============================================================
@@ -539,13 +544,7 @@ function getCurrentGroup() {
    СЕМЕСТР / НЕДЕЛЯ
    ============================================================ */
 function getCurrentSemester() {
-  const today = todayDate();
-  for (const s of state.semesters) {
-    const start = parseLocalDate(s.startDate);
-    const end = parseLocalDate(s.endDate);
-    if (today >= start && today <= end) return s;
-  }
-  return state.semesters[0] || { name: '—', startDate: '2026-09-01', endDate: '2026-12-28' };
+  return { name: 'Неделя', startDate: '2027-01-11', endDate: '2027-07-02' };
 }
 function getWeekInfoForOffset(weekOffset) {
   const sem = getCurrentSemester();
