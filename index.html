@@ -291,7 +291,7 @@
   }
 </style>
 <link rel="stylesheet" href="./site.css?v=7">
-<script src="./site-theme.js?v=6"></script>
+<script src="./site-theme.js?v=7"></script>
 </head>
 <body>
 
@@ -389,22 +389,6 @@
         </div>
       </section>
 
-      <section class="settings-section">
-        <div class="settings-section-head"><span class="settings-icon">✳</span><div><h3>Внешний вид</h3><p>Цвета и размеры интерфейса</p></div></div>
-        <div class="settings-card">
-          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Размер шрифта</strong><small>Размер текста в расписании</small></div><output><span id="v_fontSize">12</span> px</output></div><input type="range" id="s_fontSize" min="10" max="20" step="1"></div>
-          <div class="setting setting-color"><div class="setting-copy"><strong>Основной акцент</strong><small>Цвет активных элементов</small></div><input type="color" id="s_accentColor"></div>
-          <div class="setting setting-color"><div class="setting-copy"><strong>Акцент выходных</strong><small>Дополнительный цвет</small></div><input type="color" id="s_darkRedColor"></div>
-          <div class="setting setting-color"><div class="setting-copy"><strong>Цвет событий</strong><small>Выделение специальных событий</small></div><input type="color" id="s_eventColor"></div>
-          <div class="setting setting-color"><div class="setting-copy"><strong>Фон сайта</strong><small>Основной цвет страницы</small></div><input type="color" id="s_pageBgColor"></div>
-          <div class="setting setting-color"><div class="setting-copy"><strong>Цвет панели</strong><small>Фон карточки расписания</small></div><input type="color" id="s_panelBgColor"></div>
-          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Прозрачность панели</strong><small>Насколько плотным будет фон</small></div><output><span id="v_panelBgOpacity">85</span>%</output></div><input type="range" id="s_panelBgOpacity" min="0" max="100" step="1"></div>
-          <div class="setting setting-toggle"><div class="setting-copy"><strong>Рамка панели</strong><small>Тонкая граница вокруг расписания</small></div><div class="switch" id="s_panelBorder" role="switch" aria-label="Рамка панели"></div></div>
-          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Скругление углов</strong><small>Радиус карточек</small></div><output><span id="v_panelRadius">16</span> px</output></div><input type="range" id="s_panelRadius" min="0" max="32" step="1"></div>
-          <div class="setting setting-range"><div class="range-heading"><div class="setting-copy"><strong>Внутренние отступы</strong><small>Свободное пространство в панели</small></div><output><span id="v_panelPadding">16</span> px</output></div><input type="range" id="s_panelPadding" min="0" max="40" step="2"></div>
-        </div>
-      </section>
-
       <div class="settings-actions">
         <button class="btn btn-primary" id="saveSettings">Сохранить изменения</button>
         <button class="btn btn-secondary" id="resetSettings">Вернуть настройки по умолчанию</button>
@@ -435,16 +419,6 @@ const DEFAULT_SETTINGS = {
   highlight: true,
   showTimer: true,
   dateFormat: "dd.mm",
-  fontSize: 12,
-  accentColor: "#e8192c",
-  darkRedColor: "#770303",
-  eventColor: "#fbbf24",
-  pageBgColor: "#171b22",
-  panelBgColor: "#1b222c",
-  panelBgOpacity: 85,
-  panelBorder: true,
-  panelRadius: 16,
-  panelPadding: 16,
   manualWeek: 0
 };
 
@@ -490,10 +464,6 @@ async function load() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('sw_settings') || 'null') || {}; } catch (e) { console.warn('Saved settings were invalid; defaults restored.', e); }
   state.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
-  state.settings.fontSize = Math.max(10, Math.min(20, Number(state.settings.fontSize) || DEFAULT_SETTINGS.fontSize));
-  state.settings.panelBgOpacity = Math.max(0, Math.min(100, Number(state.settings.panelBgOpacity) ?? DEFAULT_SETTINGS.panelBgOpacity));
-  state.settings.panelRadius = Math.max(0, Math.min(32, Number(state.settings.panelRadius) || 0));
-  state.settings.panelPadding = Math.max(0, Math.min(40, Number(state.settings.panelPadding) ?? DEFAULT_SETTINGS.panelPadding));
   state.settings.manualWeek = Math.max(0, Math.min(20, Number(state.settings.manualWeek) || 0));
   const groups = Object.keys(state.raspisanie || {});
   if (!state.settings.group || !state.raspisanie[state.settings.group]) state.settings.group = groups[0] || null;
@@ -735,23 +705,14 @@ function updateTimer(dayName, lessons, zvony, isToday) {
    СТИЛИ
    ============================================================ */
 function applyStyles() {
-  const s = state.settings;
   const root = document.documentElement;
-  root.style.setProperty('--accent', s.accentColor);
-  root.style.setProperty('--dark-red', s.darkRedColor);
-  root.style.setProperty('--event', s.eventColor);
-  root.style.setProperty('--page-bg', s.pageBgColor || DEFAULT_SETTINGS.pageBgColor);
-
-  document.body.style.fontSize = s.fontSize + 'px';
-
   const panel = document.querySelector('.panel');
-  const bgRgb = hexToRgb(s.panelBgColor);
-  panel.style.backgroundColor = 'rgba(' + bgRgb + ',' + (s.panelBgOpacity / 100) + ')';
-  panel.style.borderRadius = s.panelRadius + 'px';
-  panel.style.padding = s.panelPadding + 'px';
-  panel.style.borderWidth = '1px';
-  panel.style.borderStyle = s.panelBorder ? 'solid' : 'none';
-  panel.style.borderColor = s.panelBorder ? 'rgba(255,255,255,.16)' : 'transparent';
+  panel.style.backgroundColor = '';
+  panel.style.borderRadius = '';
+  panel.style.padding = '';
+  panel.style.borderWidth = '';
+  panel.style.borderStyle = '';
+  panel.style.borderColor = '';
 
   document.getElementById('headerDate').style.display = s.showDate ? '' : 'none';
   document.getElementById('timer').style.display = s.showTimer ? '' : 'none';
@@ -990,19 +951,6 @@ function makeEventRow(ev, isToday) {
 function openSettings() {
   const s = state.settings;
   document.getElementById('s_dateFormat').value = s.dateFormat;
-  document.getElementById('s_fontSize').value = s.fontSize;
-  document.getElementById('v_fontSize').textContent = s.fontSize;
-  document.getElementById('s_accentColor').value = s.accentColor;
-  document.getElementById('s_darkRedColor').value = s.darkRedColor;
-  document.getElementById('s_eventColor').value = s.eventColor;
-  document.getElementById('s_pageBgColor').value = s.pageBgColor || DEFAULT_SETTINGS.pageBgColor;
-  document.getElementById('s_panelBgColor').value = s.panelBgColor;
-  document.getElementById('s_panelBgOpacity').value = s.panelBgOpacity;
-  document.getElementById('v_panelBgOpacity').textContent = s.panelBgOpacity;
-  document.getElementById('s_panelRadius').value = s.panelRadius;
-  document.getElementById('v_panelRadius').textContent = s.panelRadius;
-  document.getElementById('s_panelPadding').value = s.panelPadding;
-  document.getElementById('v_panelPadding').textContent = s.panelPadding;
   document.getElementById('s_manualWeek').value = s.manualWeek || 0;
   document.getElementById('v_manualWeek').textContent = s.manualWeek || 0;
   document.getElementById('s_showDate').classList.toggle('on', s.showDate);
@@ -1025,15 +973,6 @@ function persistSettings() {
 function saveSettings() {
   const s = state.settings;
   s.dateFormat = document.getElementById('s_dateFormat').value;
-  s.fontSize = parseInt(document.getElementById('s_fontSize').value, 10);
-  s.accentColor = document.getElementById('s_accentColor').value;
-  s.darkRedColor = document.getElementById('s_darkRedColor').value;
-  s.eventColor = document.getElementById('s_eventColor').value;
-  s.pageBgColor = document.getElementById('s_pageBgColor').value;
-  s.panelBgColor = document.getElementById('s_panelBgColor').value;
-  s.panelBgOpacity = parseInt(document.getElementById('s_panelBgOpacity').value, 10);
-  s.panelRadius = parseInt(document.getElementById('s_panelRadius').value, 10);
-  s.panelPadding = parseInt(document.getElementById('s_panelPadding').value, 10);
   s.manualWeek = Math.max(0, Math.min(20, parseInt(document.getElementById('s_manualWeek').value, 10) || 0));
   s.showDate = document.getElementById('s_showDate').classList.contains('on');
   s.autoNextWeek = document.getElementById('s_autoNextWeek').classList.contains('on');
@@ -1117,10 +1056,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     applyStyles(); renderWeekNav(); renderSchedule(); openSettings();
   });
 
-  document.getElementById('s_fontSize').addEventListener('input', function() { document.getElementById('v_fontSize').textContent = this.value; });
-  document.getElementById('s_panelBgOpacity').addEventListener('input', function() { document.getElementById('v_panelBgOpacity').textContent = this.value; });
-  document.getElementById('s_panelRadius').addEventListener('input', function() { document.getElementById('v_panelRadius').textContent = this.value; });
-  document.getElementById('s_panelPadding').addEventListener('input', function() { document.getElementById('v_panelPadding').textContent = this.value; });
   document.getElementById('s_manualWeek').addEventListener('input', function() { document.getElementById('v_manualWeek').textContent = this.value || 0; });
 
   ['s_showDate','s_autoNextWeek','s_showEvents','s_highlight','s_showTimer','s_panelBorder'].forEach(id => {
