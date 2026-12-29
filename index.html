@@ -491,8 +491,14 @@ async function load() {
     state.zvony = {};
   }
 
-  const saved = JSON.parse(localStorage.getItem('sw_settings') || 'null') || {};
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('sw_settings') || 'null') || {}; } catch (e) { console.warn('Saved settings were invalid; defaults restored.', e); }
   state.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
+  state.settings.fontSize = Math.max(10, Math.min(20, Number(state.settings.fontSize) || DEFAULT_SETTINGS.fontSize));
+  state.settings.panelBgOpacity = Math.max(0, Math.min(100, Number(state.settings.panelBgOpacity) ?? DEFAULT_SETTINGS.panelBgOpacity));
+  state.settings.panelRadius = Math.max(0, Math.min(32, Number(state.settings.panelRadius) || 0));
+  state.settings.panelPadding = Math.max(0, Math.min(40, Number(state.settings.panelPadding) ?? DEFAULT_SETTINGS.panelPadding));
+  state.settings.manualWeek = Math.max(0, Math.min(20, Number(state.settings.manualWeek) || 0));
   const groups = Object.keys(state.raspisanie || {});
   if (!state.settings.group || !state.raspisanie[state.settings.group]) state.settings.group = groups[0] || null;
 }
@@ -614,7 +620,7 @@ function getLessonsForDay(dayName, weekNum) {
 
 // Ищем другие группы, у которых в это же время занят тот же кабинет.
 function getRoomOverlapGroups(dayName, lessonNum, room, weekNum) {
-  if (room === undefined || room === null || String(room).trim() === '') return [];
+  if (room === undefined || room === null || String(room).trim() === '' || ['—','-'].includes(String(room).trim())) return [];
   const roomKey = String(room).trim().toLowerCase().replace(/\\s+/g, '');
   const currentGroup = state.settings.group;
   const matches = [];
@@ -1068,9 +1074,13 @@ document.addEventListener('DOMContentLoaded', async function() {
       if (val) {
         try {
           const cloud = JSON.parse(val);
-          state.settings = Object.assign({}, state.settings, cloud);
+          state.settings = Object.assign({}, DEFAULT_SETTINGS, state.settings, cloud);
+          const groups = getGroups();
+          if (!state.settings.group || !state.raspisanie[state.settings.group]) state.settings.group = groups[0] || null;
+          state.settings.manualWeek = Math.max(0, Math.min(20, Number(state.settings.manualWeek) || 0));
+          state.weekOffset = state.settings.manualWeek > 0 ? state.settings.manualWeek - getWeekInfoForOffset(0).num : (shouldAutoNextWeek() ? 1 : 0);
           renderGroupSelect();
-          applyStyles(); renderSchedule();
+          applyStyles(); renderWeekNav(); renderSchedule();
         } catch(_) {}
       }
     });
