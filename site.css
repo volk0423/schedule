@@ -121,7 +121,7 @@ a{color:var(--ui-accent)!important}
 
 
 /* Institutional identity and academic directory */
-.institution-header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0 0 22px;margin:0 0 32px;border-bottom:1px solid var(--ui-line)}
+.institution-header{grid-area:links;display:flex;width:100%;align-items:center;justify-content:space-between;gap:22px;padding:0 0 22px;margin:0 0 32px;border-bottom:1px solid var(--ui-line)}
 .institution-brand{display:inline-flex;align-items:center;gap:12px;color:var(--ui-text)!important;text-decoration:none!important;min-width:0}
 .institution-mark{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:linear-gradient(145deg,#263a32,#17251f);border:1px solid rgba(199,243,107,.35);color:var(--ui-accent);box-shadow:0 8px 24px #0003}
 .institution-mark svg{width:31px;height:31px}
