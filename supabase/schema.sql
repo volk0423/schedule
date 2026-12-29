@@ -7,7 +7,8 @@ create table if not exists public.schedule_state (
 );
 
 create table if not exists public.schedule_admins (
-  user_id uuid primary key references auth.users(id) on delete cascade
+  id integer primary key check (id = 1),
+  user_id uuid not null unique references auth.users(id) on delete cascade
 );
 
 alter table public.schedule_state enable row level security;
@@ -46,5 +47,9 @@ on public.schedule_admins for select
 to authenticated
 using (user_id = auth.uid());
 
+grant select on public.schedule_state to anon, authenticated;
+grant insert, update on public.schedule_state to authenticated;
+grant select on public.schedule_admins to authenticated;
+
 -- After creating the ONE admin user in Supabase Authentication, add their UUID:
--- insert into public.schedule_admins (user_id) values ('PASTE-ADMIN-USER-UUID-HERE');
+-- insert into public.schedule_admins (id, user_id) values (1, 'PASTE-ADMIN-USER-UUID-HERE');
