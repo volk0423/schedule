@@ -295,11 +295,7 @@
 </head>
 <body>
 
-  <div class="top-buttons">
-    <button class="top-btn" id="btnSettings" title="Настройки" aria-label="Открыть настройки">⚙</button>
-  </div>
-
-  <div class="app">
+    <div class="app">
   <header class="institution-header"><a class="institution-brand" href="./index.html" aria-label="Учебный портал — главная"><span class="institution-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 17h18M15 24h18M15 31h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="institution-brand-copy"><strong>EDU<span>SPACE</span></strong><small>ЦИФРОВАЯ УЧЕБНАЯ СРЕДА</small></span></a><nav class="institution-nav" aria-label="Основная навигация"><a href="./index.html" aria-current="page">Расписание</a><a href="./teachers.html">Преподаватели</a><a href="./admin.html">Для сотрудников</a></nav></header>
 
     <!-- БОРД ВЫБОРА ГРУППЫ -->
@@ -1104,7 +1100,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     renderSchedule();
   });
 
-  document.getElementById('btnSettings').addEventListener('click', openSettings);
+  document.getElementById('openScheduleSettings').addEventListener('click', () => { document.getElementById('themeFinePanel').hidden = true; openSettings(); });
   document.getElementById('closeSettings').addEventListener('click', () => document.getElementById('modalSettings').classList.remove('open'));
   document.getElementById('modalSettings').addEventListener('click', e => {
     if (e.target.id === 'modalSettings') document.getElementById('modalSettings').classList.remove('open');
