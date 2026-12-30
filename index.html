@@ -1033,6 +1033,37 @@ document.addEventListener('DOMContentLoaded', async function() {
   renderWeekNav();
   renderSchedule();
 
+  // Запускаем обновление таймера сразу после первичного рендера.
+  let lastTimerMinute = -1;
+  const refreshTimer = () => {
+    try {
+      const dayName = state.selectedDay;
+      const wi = getWeekInfo();
+      const dayKey = DAY_KEYS[DAYS.indexOf(dayName)];
+      const zvony = state.zvony[dayKey] || [];
+      const isToday = (state.weekOffset || 0) === 0 && dayName === getTodayDayName();
+      updateTimer(dayName, getLessonsForDay(dayName, wi.num), zvony, isToday);
+
+      const now = new Date();
+      const minuteKey = now.getFullYear() * 527040 + now.getMonth() * 44640 +
+        now.getDate() * 1440 + now.getHours() * 60 + now.getMinutes();
+      if (minuteKey !== lastTimerMinute) {
+        lastTimerMinute = minuteKey;
+        if (isToday && state.settings.highlight) renderSchedule();
+      }
+    } catch (error) {
+      console.error('Ошибка обновления таймера:', error);
+    }
+  };
+
+  refreshTimer();
+  setInterval(refreshTimer, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshTimer();
+  });
+  window.addEventListener('focus', refreshTimer);
+  window.addEventListener('pageshow', refreshTimer);
+
   document.getElementById('groupSelect').addEventListener('change', function() {
     state.settings.group = this.value;
     persistSettings();
@@ -1063,33 +1094,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById(id).addEventListener('click', function() { this.classList.toggle('on'); });
   });
 
-  let lastTimerMinute = -1;
-  const refreshTimer = () => {
-    const dayName = state.selectedDay;
-    const wi = getWeekInfo();
-    const dayKey = DAY_KEYS[DAYS.indexOf(dayName)];
-    const zvony = state.zvony[dayKey] || [];
-    const isToday = (state.weekOffset || 0) === 0 && dayName === getTodayDayName();
-    updateTimer(dayName, getLessonsForDay(dayName, wi.num), zvony, isToday);
-
-    // Обновляем подсветку уроков при переходе на новую минуту.
-    const now = new Date();
-    const minuteKey = now.getFullYear() * 527040 + now.getMonth() * 44640 +
-      now.getDate() * 1440 + now.getHours() * 60 + now.getMinutes();
-    if (minuteKey !== lastTimerMinute) {
-      lastTimerMinute = minuteKey;
-      if (isToday && state.settings.highlight) renderSchedule();
-    }
-  };
-
-  // Перерисовываем таймер сразу, каждую секунду и после возврата на вкладку.
-  refreshTimer();
-  setInterval(refreshTimer, 1000);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refreshTimer();
-  });
-  window.addEventListener('focus', refreshTimer);
-  window.addEventListener('pageshow', refreshTimer);
 });
 </script>
 </body>
